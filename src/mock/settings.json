@@ -1,0 +1,62 @@
+[
+  {
+    "userId": "user-1",
+    "autoReplyEnabled": true,
+    "blockedUserIds": []
+  },
+  {
+    "userId": "user-2",
+    "autoReplyEnabled": true,
+    "blockedUserIds": []
+  },
+  {
+    "userId": "user-3",
+    "autoReplyEnabled": true,
+    "blockedUserIds": []
+  },
+  {
+    "userId": "user-4",
+    "autoReplyEnabled": true,
+    "blockedUserIds": []
+  },
+  {
+    "userId": "user-5",
+    "autoReplyEnabled": true,
+    "blockedUserIds": []
+  },
+  {
+    "userId": "user-6",
+    "autoReplyEnabled": true,
+    "blockedUserIds": []
+  },
+  {
+    "userId": "user-7",
+    "autoReplyEnabled": true,
+    "blockedUserIds": []
+  },
+  {
+    "userId": "user-8",
+    "autoReplyEnabled": true,
+    "blockedUserIds": []
+  },
+  {
+    "userId": "user-9",
+    "autoReplyEnabled": true,
+    "blockedUserIds": []
+  },
+  {
+    "userId": "user-10",
+    "autoReplyEnabled": true,
+    "blockedUserIds": []
+  },
+  {
+    "userId": "user-11",
+    "autoReplyEnabled": true,
+    "blockedUserIds": []
+  },
+  {
+    "userId": "user-12",
+    "autoReplyEnabled": true,
+    "blockedUserIds": []
+  }
+]

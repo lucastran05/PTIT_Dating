@@ -1,0 +1,65 @@
+[
+  {
+    "id": "msg-101",
+    "conversationId": "conv-1",
+    "senderId": "user-1",
+    "content": "Chào Thùy Dung! Mình thấy bạn học Truyền thông Đa phương tiện D23 à?",
+    "createdAt": "2026-09-24T18:30:00.000Z"
+  },
+  {
+    "id": "msg-102",
+    "conversationId": "conv-1",
+    "senderId": "user-3",
+    "content": "Chào Minh Anh! Đúng rồi nè, mình D23. Bạn học IT hả, thấy bảo sinh viên IT trường mình hay thức đêm lắm đúng không haha?",
+    "createdAt": "2026-09-24T18:45:00.000Z"
+  },
+  {
+    "id": "msg-103",
+    "conversationId": "conv-1",
+    "senderId": "user-1",
+    "content": "Chuẩn luôn bạn ơi, mùa đồ án là toàn cắm rễ ở thư viện A2 tới tối muộn thôi. Cơ mà ảnh bạn chụp màu phim đẹp thật đấy!",
+    "createdAt": "2026-09-24T19:10:00.000Z"
+  },
+  {
+    "id": "msg-104",
+    "conversationId": "conv-1",
+    "senderId": "user-3",
+    "content": "Cảm ơn bạn nhé! Hôm nào rảnh lên sân thượng A2 ngắm hoàng hôn, mình chụp cho mấy tấm nha!",
+    "createdAt": "2026-09-24T19:40:00.000Z"
+  },
+  {
+    "id": "msg-201",
+    "conversationId": "conv-2",
+    "senderId": "user-1",
+    "content": "Chào Mai Linh nha, mình cũng mê lượn lờ mấy quán ăn mạn Phùng Hưng với Chiến Thắng nè!",
+    "createdAt": "2026-09-23T09:15:00.000Z"
+  },
+  {
+    "id": "msg-202",
+    "conversationId": "conv-2",
+    "senderId": "user-5",
+    "content": "Ôi thật á Minh Anh! Quán bún chả với ốc ở ngõ 4 Chiến Thắng bạn ăn chưa, đỉnh cực kỳ luôn!",
+    "createdAt": "2026-09-24T14:20:00.000Z"
+  },
+  {
+    "id": "msg-203",
+    "conversationId": "conv-2",
+    "senderId": "user-5",
+    "content": "Chiều nay tan học tầm 5h mình định ghé ăn nè, bạn có rảnh đi cùng không? 🍜",
+    "createdAt": "2026-09-24T15:00:00.000Z"
+  },
+  {
+    "id": "msg-301",
+    "conversationId": "conv-3",
+    "senderId": "user-9",
+    "content": "Chào Minh Anh! Hôm hội chợ chào tân sinh viên thấy bạn trong ban kỹ thuật đúng không ta?",
+    "createdAt": "2026-09-22T14:30:00.000Z"
+  },
+  {
+    "id": "msg-302",
+    "conversationId": "conv-3",
+    "senderId": "user-1",
+    "content": "Ủa bạn cũng để ý à, hôm đó mình phụ chỉnh âm thanh sân khấu đó!",
+    "createdAt": "2026-09-22T14:55:00.000Z"
+  }
+]

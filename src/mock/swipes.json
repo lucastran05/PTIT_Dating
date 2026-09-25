@@ -1,0 +1,72 @@
+[
+  {
+    "id": "swipe-1",
+    "fromUserId": "user-1",
+    "toUserId": "user-3",
+    "action": "like",
+    "createdAt": "2026-09-20T10:00:00.000Z"
+  },
+  {
+    "id": "swipe-2",
+    "fromUserId": "user-3",
+    "toUserId": "user-1",
+    "action": "like",
+    "createdAt": "2026-09-20T10:05:00.000Z"
+  },
+  {
+    "id": "swipe-3",
+    "fromUserId": "user-1",
+    "toUserId": "user-5",
+    "action": "like",
+    "createdAt": "2026-09-21T14:20:00.000Z"
+  },
+  {
+    "id": "swipe-4",
+    "fromUserId": "user-5",
+    "toUserId": "user-1",
+    "action": "like",
+    "createdAt": "2026-09-21T14:30:00.000Z"
+  },
+  {
+    "id": "swipe-5",
+    "fromUserId": "user-1",
+    "toUserId": "user-9",
+    "action": "like",
+    "createdAt": "2026-09-22T08:15:00.000Z"
+  },
+  {
+    "id": "swipe-6",
+    "fromUserId": "user-9",
+    "toUserId": "user-1",
+    "action": "like",
+    "createdAt": "2026-09-22T08:45:00.000Z"
+  },
+  {
+    "id": "swipe-7",
+    "fromUserId": "user-1",
+    "toUserId": "user-4",
+    "action": "pass",
+    "createdAt": "2026-09-22T09:00:00.000Z"
+  },
+  {
+    "id": "swipe-8",
+    "fromUserId": "user-7",
+    "toUserId": "user-1",
+    "action": "like",
+    "createdAt": "2026-09-23T11:00:00.000Z"
+  },
+  {
+    "id": "swipe-9",
+    "fromUserId": "user-11",
+    "toUserId": "user-1",
+    "action": "like",
+    "createdAt": "2026-09-24T16:30:00.000Z"
+  },
+  {
+    "id": "swipe-10",
+    "fromUserId": "user-2",
+    "toUserId": "user-5",
+    "action": "like",
+    "createdAt": "2026-09-21T12:00:00.000Z"
+  }
+]
