@@ -18,7 +18,7 @@ export const Footer = () => {
     >
       <Space direction="vertical" size={2}>
         <Space>
-          <span>PTIT Dating — Nền tảng kết nối & hẹn hò</span>
+          <span>Date · Nền tảng kết nối & hẹn hò</span>
           <HeartFilled style={{ color: '#e60012' }} />
         </Space>
 

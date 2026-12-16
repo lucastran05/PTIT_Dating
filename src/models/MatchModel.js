@@ -1,9 +1,26 @@
+import { UserModel } from './UserModel.js';
 /**
  * MatchModel
  * Pure JavaScript business logic for Matches.
  */
 
 export const MatchModel = {
+  randomCandidates({ me, users, settings, matches, gender }) {
+    if (!(UserModel.calculateAge(me.birthDate) >= 18)) return [];
+    const excluded = new Set([me.id]);
+    for (const { userId, blockedUserIds = [] } of settings) {
+      if (userId === me.id) blockedUserIds.forEach(id => excluded.add(id));
+      if (blockedUserIds.includes(me.id)) excluded.add(userId);
+    }
+    // Respect previous unmatches as well as active pairs.
+    for (const { userIds } of matches) {
+      if (userIds.includes(me.id)) userIds.forEach(id => excluded.add(id));
+    }
+    return users.filter(user => user.randomEnabled === true && !excluded.has(user.id)
+      && UserModel.calculateAge(user.birthDate) >= 18
+      && (gender === 'all' || user.gender === gender));
+  },
+
   /**
    * Generates deterministic, sorted pair key to prevent duplicate match records
    */

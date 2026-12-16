@@ -1,10 +1,7 @@
+import { message } from 'antd';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { mockService } from '../services/mockService';
-import { UserModel } from '../models/UserModel';
-import { SwipeModel } from '../models/SwipeModel';
-import { MatchModel } from '../models/MatchModel';
-import { ChatModel } from '../models/ChatModel';
+import { api } from '../services/api';
 
 const SWIPE_THRESHOLD = 90; // pixels to trigger swipe
 
@@ -13,6 +10,7 @@ export const useDiscoverController = () => {
 
   const [discoverProfiles, setDiscoverProfiles] = useState([]);
   const currentProfile = discoverProfiles.length > 0 ? discoverProfiles[0] : null;
+  const nextProfile = discoverProfiles.length > 1 ? discoverProfiles[1] : null;
   const [availableInterests, setAvailableInterests] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [detailUser, setDetailUser] = useState(null);
@@ -21,10 +19,10 @@ export const useDiscoverController = () => {
 
   // Filters state
   const defaultFilters = {
-    ageRange: [18, 26],
-    campus: 'all',
+    ageRange: [18, 120],
+    addressProvince: 'all',
     area: 'all',
-    maxDistance: 15,
+    maxDistance: 20,
     interests: [],
     connectionGoal: 'all',
   };
@@ -34,81 +32,31 @@ export const useDiscoverController = () => {
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [isSwipingLock, setIsSwipingLock] = useState(false);
+  const [exitDirection, setExitDirection] = useState(null); // 'like' | 'pass' | null
+  const [lastSwiped, setLastSwiped] = useState(null); // { profile, action, matched }
   const dragStartRef = useRef({ x: 0, y: 0 });
   const hasDraggedRef = useRef(false);
 
   const [stats, setStats] = useState({ totalSwiped: 0, likedCount: 0, matchCount: 0 });
-  const [recentMatches, setRecentMatches] = useState([]);
+
 
   // Load profiles adhering to filters and exclusions
+  const requestVersion = useRef(0);
   const loadProfiles = useCallback(async () => {
+    const version = ++requestVersion.current;
     if (!currentUser) return;
     try {
       setIsLoading(true);
-      const [allUsers, allSwipes, allMatches, allSettings, allConvs, interestsList] = await Promise.all([
-        mockService.getUsers(),
-        mockService.getSwipes(),
-        mockService.getMatches(),
-        mockService.getSettings(),
-        mockService.getConversations(),
-        mockService.getInterests(),
-      ]);
-
-      setAvailableInterests(interestsList);
-
-      const swipedTargetIds = SwipeModel.getSwipedTargetIds(allSwipes, currentUser.id);
-      const likedTargetIds = SwipeModel.getLikedTargetIds(allSwipes, currentUser.id);
-      const activeMatchedUserIds = MatchModel.getActiveMatchedUserIds(allMatches, currentUser.id);
-
-      // Blocked users calculation (both directions)
-      const blockedIds = new Set();
-      allSettings.forEach((setting) => {
-        if (setting.userId === currentUser.id) {
-          (setting.blockedUserIds || []).forEach((id) => blockedIds.add(id));
-        } else if ((setting.blockedUserIds || []).includes(currentUser.id)) {
-          blockedIds.add(setting.userId);
-        }
-      });
-
-      const filtered = UserModel.filterDiscoverUsers({
-        users: allUsers,
-        currentUserId: currentUser.id,
-        currentUser,
-        swipedTargetIds,
-        blockedUserIds: blockedIds,
-        activeMatchedUserIds,
-        filters,
-      });
-
-      setDiscoverProfiles(filtered);
-
-      // Compute stats
-      setStats({
-        totalSwiped: swipedTargetIds.size,
-        likedCount: likedTargetIds.length,
-        matchCount: activeMatchedUserIds.size,
-      });
-
-      // Compute recent matches for right sidebar
-      const formattedRecent = allMatches
-        .filter((m) => m.status === 'active' && m.userIds.includes(currentUser.id))
-        .map((m) => {
-          const otherUserId = m.userIds.find((id) => id !== currentUser.id);
-          const otherUser = allUsers.find((u) => u.id === otherUserId);
-          const conversation = allConvs.find((c) => c.matchId === m.id);
-          return {
-            match: m,
-            otherUser: UserModel.withComputedFields(otherUser),
-            conversation,
-          };
-        })
-        .filter((item) => item.otherUser !== null);
-
-      setRecentMatches(formattedRecent);
+      const [result,interests] = await Promise.all([api('/discover','POST',filters),api('/interests')]);
+      if (version !== requestVersion.current) return;
+      setDiscoverProfiles(result.profiles);
+      setAvailableInterests(interests);
+      setStats(result.stats);
     } catch (err) {
+      message.error(err.message);
       console.error('[useDiscoverController] Error loading discover profiles:', err);
     } finally {
-      setIsLoading(false);
+      if (version === requestVersion.current) setIsLoading(false);
     }
   }, [currentUser, filters]);
 
@@ -116,19 +64,100 @@ export const useDiscoverController = () => {
     loadProfiles();
   }, [loadProfiles]);
 
+  /**
+   * Unified swipe business handler with fly-out animation
+   */
+  const handleSwipe = useCallback(
+    async (action) => {
+      if (!currentUser || !currentProfile || isSwipingLock) return;
+
+      setIsSwipingLock(true);
+      setIsDragging(false);
+      const targetUser = currentProfile;
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+      setExitDirection(action);
+      if (!prefersReducedMotion) {
+        await new Promise((resolve) => setTimeout(resolve, 210));
+      }
+
+      let didMatch = false;
+
+      try {
+        const pair = await api('/swipes','POST',{ target:targetUser.id, action });
+        didMatch = Boolean(pair);
+        if (pair) setNewMatchData({...pair,user1:currentUser});
+
+        // Advance to next profile & store undoable state
+        setDiscoverProfiles((prev) => prev.slice(1));
+        setLastSwiped({ profile: targetUser, action, matched: didMatch });
+        setStats((prev) => ({
+          ...prev,
+          totalSwiped: prev.totalSwiped + 1,
+          likedCount: action === 'like' ? prev.likedCount + 1 : prev.likedCount,
+          matchCount: didMatch ? prev.matchCount + 1 : prev.matchCount,
+        }));
+        refreshGlobalData();
+      } catch (err) {
+        message.error(err.message);
+        console.error('[useDiscoverController] Error performing swipe:', err);
+      } finally {
+        setExitDirection(null);
+        setDragOffset({ x: 0, y: 0 });
+        setIsDragging(false);
+        setTimeout(() => {
+          setIsSwipingLock(false);
+        }, prefersReducedMotion ? 40 : 120);
+      }
+    },
+    [currentUser, currentProfile, isSwipingLock, refreshGlobalData]
+  );
+
+  const handleUndoSwipe = useCallback(async () => {
+    if (!currentUser || !lastSwiped || lastSwiped.matched || isSwipingLock) return;
+    setIsSwipingLock(true);
+    try {
+      await api('/swipes/'+lastSwiped.profile.id,'DELETE');
+      setDiscoverProfiles((prev) => [lastSwiped.profile, ...prev]);
+      setStats((prev) => ({
+        ...prev,
+        totalSwiped: Math.max(0, prev.totalSwiped - 1),
+        likedCount:
+          lastSwiped.action === 'like' ? Math.max(0, prev.likedCount - 1) : prev.likedCount,
+      }));
+      setLastSwiped(null);
+      refreshGlobalData();
+    } catch (err) {
+      message.error(err.message);
+      console.error('[useDiscoverController] Error undoing swipe:', err);
+    } finally {
+      setIsSwipingLock(false);
+    }
+  }, [currentUser, lastSwiped, isSwipingLock, refreshGlobalData]);
+
   // Keyboard shortcut listener
   useEffect(() => {
     const handleKeyDown = (e) => {
       // Don't trigger if user is typing in an input or textarea
-      if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || isSwipingLock || isLoading) return;
+      if (e.target.closest?.('input, textarea, select, [contenteditable], [role="menu"]')) return;
+      if (e.key === ' ' && e.target.closest?.('button, a')) return;
       // Don't trigger if modal or drawer is open
       if (detailUser || isFilterOpen || newMatchData) return;
 
-      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
+      const key = e.key.toLowerCase();
+      if (e.key === 'ArrowLeft' || key === 'a') {
         handleSwipe('pass');
-      } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
+      } else if (e.key === 'ArrowRight' || key === 'd') {
         handleSwipe('like');
-      } else if (e.key === ' ' || e.key.toLowerCase() === 'i') {
+      } else if (key === 'z') {
+        handleUndoSwipe();
+      } else if (key === 'f') {
+        e.preventDefault();
+        setIsFilterOpen(true);
+      } else if (e.key === ' ' || key === 'i') {
         if (currentProfile) {
           e.preventDefault();
           setDetailUser(currentProfile);
@@ -138,78 +167,16 @@ export const useDiscoverController = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentProfile, detailUser, isFilterOpen, newMatchData]);
-
-  /**
-   * Unified swipe business handler
-   */
-  const handleSwipe = useCallback(
-    async (action) => {
-      if (!currentUser || !currentProfile || isSwipingLock) return;
-
-      setIsSwipingLock(true);
-      const targetUser = currentProfile;
-
-      try {
-        // 1. Create and save swipe record
-        const swipeRecord = SwipeModel.createSwipeRecord(currentUser.id, targetUser.id, action);
-        await mockService.saveSwipe(swipeRecord);
-
-        // 2. If 'like', check for mutual like
-        if (action === 'like') {
-          const allSwipes = await mockService.getSwipes();
-          const targetLikedMe = SwipeModel.hasTargetLikedUser(
-            allSwipes,
-            targetUser.id,
-            currentUser.id
-          );
-
-          if (targetLikedMe) {
-            // Check if match already exists
-            const allMatches = await mockService.getMatches();
-            let match = MatchModel.findMatchByPair(allMatches, currentUser.id, targetUser.id);
-
-            if (!match) {
-              match = MatchModel.createMatchRecord(currentUser.id, targetUser.id);
-              await mockService.saveMatch(match);
-
-              // Create initial conversation
-              const conv = ChatModel.createConversationRecord(match.id, [
-                currentUser.id,
-                targetUser.id,
-              ]);
-              await mockService.saveConversation(conv);
-
-              // Set match modal celebration
-              setNewMatchData({
-                match,
-                conversationId: conv.id,
-                user1: currentUser,
-                user2: targetUser,
-              });
-            } else if (match.status !== 'active') {
-              // Reactivate if inactive
-              match.status = 'active';
-              await mockService.saveMatch(match);
-            }
-          }
-        }
-
-        // Advance to next profile
-        setDiscoverProfiles((prev) => prev.slice(1));
-        refreshGlobalData();
-      } catch (err) {
-        console.error('[useDiscoverController] Error performing swipe:', err);
-      } finally {
-        setDragOffset({ x: 0, y: 0 });
-        setIsDragging(false);
-        setTimeout(() => {
-          setIsSwipingLock(false);
-        }, 250);
-      }
-    },
-    [currentUser, currentProfile, isSwipingLock, refreshGlobalData]
-  );
+  }, [
+    currentProfile,
+    detailUser,
+    isFilterOpen,
+    newMatchData,
+    isSwipingLock,
+    isLoading,
+    handleSwipe,
+    handleUndoSwipe,
+  ]);
 
   // --- Pointer gesture handlers ---
   const handlePointerDown = (e) => {
@@ -287,26 +254,12 @@ export const useDiscoverController = () => {
   const handleBlockUser = async (targetUserId) => {
     if (!currentUser || !targetUserId) return;
     try {
-      const settings = await mockService.getUserSettings(currentUser.id);
-      const blocked = new Set(settings.blockedUserIds || []);
-      blocked.add(targetUserId);
-      await mockService.saveUserSettings({
-        ...settings,
-        blockedUserIds: Array.from(blocked),
-      });
-
-      // Also deactivate match if exists
-      const allMatches = await mockService.getMatches();
-      const match = MatchModel.findMatchByPair(allMatches, currentUser.id, targetUserId);
-      if (match && match.status === 'active') {
-        const deactivated = MatchModel.deactivateMatch(match);
-        await mockService.saveMatch(deactivated);
-      }
-
+      await api('/blocks/'+targetUserId,'PUT');
       setDetailUser(null);
       await loadProfiles();
       refreshGlobalData();
     } catch (err) {
+      message.error(err.message);
       console.error('[useDiscoverController] Error blocking user:', err);
     }
   };
@@ -314,6 +267,7 @@ export const useDiscoverController = () => {
   return {
     currentUser,
     currentProfile,
+    nextProfile,
     remainingCount: discoverProfiles.length,
     isLoading,
     detailUser,
@@ -322,13 +276,16 @@ export const useDiscoverController = () => {
     filters,
     setFilters,
     stats,
-    recentMatches,
+
     availableInterests,
     newMatchData,
     dragOffset,
     isDragging,
     isSwipingLock,
+    exitDirection,
+    canUndo: Boolean(lastSwiped && !lastSwiped.matched),
     handleSwipe,
+    handleUndoSwipe,
     handlePointerDown,
     handlePointerMove,
     handlePointerUp,

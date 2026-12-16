@@ -1,6 +1,6 @@
 import React from 'react';
-import { Input, List, Avatar, Badge, Typography, Empty } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
+import { Input, List, Avatar, Badge, Typography, Empty, Tag } from 'antd';
+import { SearchOutlined, MessageOutlined } from '@ant-design/icons';
 import { FALLBACK_IMAGE } from '../../data/profiles';
 import { ChatModel } from '../../models/ChatModel';
 
@@ -24,9 +24,49 @@ export const ConversationList = ({
       }}
     >
       {/* Search Header */}
-      <div style={{ padding: '16px 16px 12px' }}>
+      <div
+        style={{
+          padding: '16px 16px 12px',
+          background: 'linear-gradient(135deg, #fff1f2 0%, #ffedd5 100%)',
+          borderBottom: '1px solid #fecdd3',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 10,
+                background: 'var(--date-grad)',
+                color: '#ffffff',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 15,
+              }}
+            >
+              <MessageOutlined />
+            </span>
+            <Text strong style={{ fontSize: 16, fontFamily: 'var(--display)', color: '#881337' }}>
+              Trò chuyện
+            </Text>
+          </div>
+          <Tag
+            style={{
+              borderRadius: 12,
+              fontWeight: 700,
+              margin: 0,
+              border: 'none',
+              background: '#e11d48',
+              color: '#ffffff',
+            }}
+          >
+            {conversations.length}
+          </Tag>
+        </div>
         <Input
-          prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+          prefix={<SearchOutlined style={{ color: '#be123c' }} />}
           placeholder="Tìm kiếm bạn bè đã ghép đôi..."
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
@@ -62,14 +102,22 @@ export const ConversationList = ({
               return (
                 <div
                   key={conv.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => onSelect(conv.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelect(conv.id);
+                    }
+                  }}
                   style={{
                     padding: '12px 16px',
                     margin: '2px 8px',
                     borderRadius: 12,
                     cursor: 'pointer',
-                    background: isSelected ? '#fff1f0' : 'transparent',
-                    transition: 'all 0.2s',
+                    background: isSelected ? '#fff1f2' : 'transparent',
+                    transition: 'background-color 0.2s ease',
                   }}
                   className="conversation-item"
                 >
@@ -106,7 +154,7 @@ export const ConversationList = ({
                           ellipsis
                           style={{
                             fontSize: 12,
-                            color: conv.unreadCount > 0 ? '#e60012' : '#8c8c8c',
+                            color: conv.unreadCount > 0 ? 'var(--date-red)' : '#8c8c8c',
                             maxWidth: '100%',
                           }}
                         >

@@ -31,7 +31,7 @@ export const DiscoverRightSidebar = ({ recentMatches = [] }) => {
             <Button
               type="link"
               size="small"
-              onClick={() => navigate('/matches')}
+              onClick={() => navigate('/chat')}
               style={{ fontSize: 12, padding: 0, color: '#e60012' }}
             >
               Xem tất cả
@@ -92,7 +92,7 @@ export const DiscoverRightSidebar = ({ recentMatches = [] }) => {
                   }
                   description={
                     <Text type="secondary" style={{ fontSize: 11 }} ellipsis>
-                      {otherUser?.major}
+                      {otherUser?.occupation}
                     </Text>
                   }
                 />
@@ -102,12 +102,12 @@ export const DiscoverRightSidebar = ({ recentMatches = [] }) => {
         )}
       </Card>
 
-      {/* PTIT Campus Vibe & Dating Tips */}
+      {/* Campus Vibe & Dating Tips */}
       <Card
         title={
           <Space size={6}>
             <BulbOutlined style={{ color: '#faad14' }} />
-            <span style={{ fontSize: 14 }}>Gợi ý điểm hẹn PTIT</span>
+            <span style={{ fontSize: 14 }}>Gợi ý điểm hẹn</span>
           </Space>
         }
         style={{
@@ -129,7 +129,7 @@ export const DiscoverRightSidebar = ({ recentMatches = [] }) => {
 
           <div style={{ background: '#f6ffed', padding: '8px 10px', borderRadius: 8 }}>
             <Text strong style={{ fontSize: 12, color: '#389e0d' }}>
-              <ReadOutlined style={{ marginRight: 6 }} /> Tầng 3 Thư viện PTIT
+              <ReadOutlined style={{ marginRight: 6 }} /> Ghé thư viện
             </Text>
             <Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 2 }}>
               Không gian điều hòa yên tĩnh, lý tưởng để cùng học nhóm cày đồ án.
@@ -141,7 +141,7 @@ export const DiscoverRightSidebar = ({ recentMatches = [] }) => {
               <CoffeeOutlined style={{ marginRight: 6 }} /> Ngõ ẩm thực Chiến Thắng
             </Text>
             <Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 2 }}>
-              Tour ăn vặt bún chả, ốc nóng và trà sữa sinh viên quanh khu Hà Đông.
+              Tour ăn vặt bún chả, ốc nóng và trà sữa quanh khu bạn ở.
             </Text>
           </div>
         </Space>

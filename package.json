@@ -1,5 +1,5 @@
 {
-  "name": "ptit-dating",
+  "name": "date-web",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@ant-design/icons": "^5.6.1",
+    "@fontsource-variable/lora": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "antd": "^5.24.3",
     "leaflet": "^1.9.4",
     "react": "^18.3.1",

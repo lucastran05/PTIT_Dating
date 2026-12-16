@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Typography, Space, Button, Slider, Tooltip } from 'antd';
 import {
   EnvironmentOutlined,
@@ -10,68 +10,6 @@ import 'leaflet/dist/leaflet.css';
 import { useAuth } from '../../context/AuthContext';
 
 const { Text } = Typography;
-
-// Helper to resolve coordinate of current user based on address or location data
-const resolveUserCoordinates = (user) => {
-  if (user?.location?.lat && user?.location?.lng) {
-    return { lat: user.location.lat, lng: user.location.lng, zoom: 14 };
-  }
-
-  const prov = (user?.currentAddress?.province || '').toLowerCase();
-  const dist = (user?.currentAddress?.district || '').toLowerCase();
-  const ward = (user?.currentAddress?.ward || '').toLowerCase();
-  const campus = user?.campus || '';
-
-  // TP.HCM and southern branches
-  if (prov.includes('hồ chí minh') || prov.includes('tp.hcm') || campus === 'TP.HCM') {
-    if (ward.includes('linh trung') || (dist.includes('thủ đức') && ward.includes('đại học'))) {
-      return { lat: 10.8750, lng: 106.8000, zoom: 14 };
-    }
-    if (dist.includes('bình thạnh')) {
-      return { lat: 10.8050, lng: 106.7150, zoom: 14 };
-    }
-    if (dist.includes('quận 1') || dist.includes('q1')) {
-      return { lat: 10.7760, lng: 106.7010, zoom: 14 };
-    }
-    // Default TP.HCM: 97 Man Thiện, TP. Thủ Đức
-    return { lat: 10.8480, lng: 106.7725, zoom: 14 };
-  }
-
-  // Hà Nội branches and student neighborhoods
-  if (ward.includes('mộ lao')) {
-    return { lat: 20.9810, lng: 105.7870, zoom: 14 };
-  }
-  if (ward.includes('văn quán')) {
-    return { lat: 20.9730, lng: 105.7865, zoom: 14 };
-  }
-  if (ward.includes('triều khúc') || ward.includes('tân triều')) {
-    return { lat: 20.9855, lng: 105.7950, zoom: 14 };
-  }
-  if (dist.includes('thanh xuân') || ward.includes('thanh xuân')) {
-    return { lat: 20.9995, lng: 105.8150, zoom: 14 };
-  }
-  if (dist.includes('cầu giấy')) {
-    return { lat: 21.0333, lng: 105.7950, zoom: 14 };
-  }
-
-  // Default Hà Nội: Km10 Nguyễn Trãi, Hà Đông
-  return { lat: 20.9806, lng: 105.7876, zoom: 14 };
-};
-
-// Friendly text label for user's location
-const resolveUserLocationLabel = (user) => {
-  if (user?.currentAddress?.ward) {
-    return user.currentAddress.province
-      ? `${user.currentAddress.ward}, ${user.currentAddress.province}`
-      : user.currentAddress.ward;
-  }
-  if (user?.location?.area) {
-    return user.location.area;
-  }
-  return user?.campus === 'TP.HCM'
-    ? '97 Man Thiện, TP. Thủ Đức, TP.HCM'
-    : 'Km10 Nguyễn Trãi, Hà Đông, Hà Nội';
-};
 
 export const CampusMapFilter = ({
   currentUser: propUser,
@@ -87,13 +25,12 @@ export const CampusMapFilter = ({
   const markersLayerRef = useRef(null);
   const circleRadiusRef = useRef(null);
 
-  // User's own coordinate
-  const userCoords = useMemo(() => resolveUserCoordinates(user), [user]);
-  const userLocationLabel = useMemo(() => resolveUserLocationLabel(user), [user]);
+  const userCoords = user.location;
+  const userLocationLabel = 'Vị trí gần đúng đã lưu';
 
   // Initialize Leaflet Map once
   useEffect(() => {
-    if (!mapContainerRef.current) return;
+    if (!userCoords || !mapContainerRef.current) return;
 
     try {
       if (mapContainerRef.current._leaflet_id) {
@@ -122,7 +59,7 @@ export const CampusMapFilter = ({
         const sovereigntyLayer = L.layerGroup().addTo(map);
 
         const hoangSaIcon = L.divIcon({
-          className: 'ptit-sovereignty-marker',
+          className: 'date-sovereignty-marker',
           html: `
             <div style="display:flex; flex-direction:column; align-items:center; transform:translate(-50%, -100%); pointer-events:auto; cursor:pointer;">
               <div style="background:#da251d; color:#fff; font-size:10px; font-weight:700; padding:3px 8px; border-radius:12px; box-shadow:0 3px 10px rgba(218,37,29,0.55); border:1.5px solid #ffde00; white-space:nowrap; display:flex; align-items:center; gap:4px;">
@@ -135,7 +72,7 @@ export const CampusMapFilter = ({
         });
 
         const truongSaIcon = L.divIcon({
-          className: 'ptit-sovereignty-marker',
+          className: 'date-sovereignty-marker',
           html: `
             <div style="display:flex; flex-direction:column; align-items:center; transform:translate(-50%, -100%); pointer-events:auto; cursor:pointer;">
               <div style="background:#da251d; color:#fff; font-size:10px; font-weight:700; padding:3px 8px; border-radius:12px; box-shadow:0 3px 10px rgba(218,37,29,0.55); border:1.5px solid #ffde00; white-space:nowrap; display:flex; align-items:center; gap:4px;">
@@ -178,7 +115,7 @@ export const CampusMapFilter = ({
         mapInstanceRef.current = null;
       }
     };
-  }, []);
+  }, [userCoords]);
 
   // Update center & marker & radius circle when user coordinates or maxDistance change
   useEffect(() => {
@@ -216,18 +153,17 @@ export const CampusMapFilter = ({
     `;
 
     const userPinIcon = L.divIcon({
-      className: 'ptit-user-marker',
+      className: 'date-user-marker',
       html: userPinHtml,
       iconSize: [0, 0],
     });
 
     const marker = L.marker([userCoords.lat, userCoords.lng], { icon: userPinIcon });
-    marker.bindTooltip(`<strong>Vị trí của bạn</strong><br/>${userLocationLabel}<br/>Bán kính tìm kiếm: ~${maxDistance} km`, {
-      direction: 'top',
-      offset: [0, -32],
-    });
+    marker.bindTooltip(userLocationLabel, { direction:'top', offset:[0,-32] });
     marker.addTo(markersLayer);
   }, [userCoords, maxDistance, userLocationLabel]);
+
+  if (!userCoords) return <Text type="secondary">Để lọc theo bán kính, hãy lưu vị trí gần đúng trong Hồ sơ cá nhân.</Text>;
 
   // Recenter map back to user location
   const handleRecenter = () => {
@@ -327,7 +263,7 @@ export const CampusMapFilter = ({
               Bán kính tìm kiếm quanh vị trí của bạn
             </Text>
             <Text strong style={{ fontSize: 12, color: '#e60012' }}>
-              {maxDistance >= 20 ? 'Toàn thành phố' : `Tối đa ~${maxDistance} km`}
+              {maxDistance >= 20 ? 'Không giới hạn' : `Tối đa ~${maxDistance} km`}
             </Text>
           </div>
           <Slider
@@ -337,7 +273,7 @@ export const CampusMapFilter = ({
             value={maxDistance}
             onChange={onDistanceChange}
             tooltip={{
-              formatter: (val) => (val >= 20 ? 'Toàn thành phố' : `~${val} km quanh vị trí của bạn`),
+              formatter: (val) => (val >= 20 ? 'Không giới hạn' : `~${val} km quanh vị trí của bạn`),
             }}
           />
         </div>

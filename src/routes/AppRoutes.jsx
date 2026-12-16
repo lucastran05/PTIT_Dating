@@ -1,3 +1,4 @@
+import RandomView from '../views/random/RandomView';
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Spin } from 'antd';
@@ -6,7 +7,7 @@ import MainLayout from '../layouts/MainLayout';
 import LoginView from '../views/auth/LoginView';
 import DiscoverView from '../views/discover/DiscoverView';
 import LikesView from '../views/likes/LikesView';
-import MatchesView from '../views/matches/MatchesView';
+import ForumView from '../views/forum/ForumView';
 import ChatView from '../views/chat/ChatView';
 import ProfileView from '../views/profile/ProfileView';
 import SettingsView from '../views/settings/SettingsView';
@@ -87,8 +88,10 @@ export const AppRoutes = () => {
         }
       >
         <Route path="/discover" element={<DiscoverView />} />
+        <Route path="/random" element={<RandomView />} />
         <Route path="/likes" element={<LikesView />} />
-        <Route path="/matches" element={<MatchesView />} />
+        <Route path="/forum" element={<ForumView />} />
+        <Route path="/matches" element={<Navigate to="/forum" replace />} />
         <Route path="/chat" element={<ChatView />} />
         <Route path="/profile" element={<ProfileView />} />
         <Route path="/settings" element={<SettingsView />} />

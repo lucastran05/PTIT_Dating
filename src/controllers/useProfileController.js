@@ -2,26 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { message } from 'antd';
 import { useAuth } from '../context/AuthContext';
 import { UserModel } from '../models/UserModel';
-import { mockService } from '../services/mockService';
-
-export const PTIT_MAJORS = [
-  'Công nghệ Thông tin',
-  'An toàn Thông tin',
-  'Khoa học Máy tính',
-  'Kỹ thuật Điện tử Viễn thông',
-  'Mạng máy tính và Truyền thông dữ liệu',
-  'Truyền thông Đa phương tiện',
-  'Công nghệ Đa phương tiện',
-  'Thương mại Điện tử',
-  'Marketing',
-  'Quản trị Kinh doanh',
-  'Kỹ thuật Điều khiển và Tự động hóa',
-  'Công nghệ Tài chính (Fintech)',
-];
-
-export const PTIT_COHORTS = ['D19', 'D20', 'D21', 'D22', 'D23', 'D24'];
-
-export const PTIT_CAMPUSES = ['Hà Nội', 'TP.HCM'];
+import { api } from '../services/api';
 
 export const CONNECTION_GOALS = [
   'Hẹn hò lãng mạn',
@@ -74,28 +55,13 @@ export const SMOKING_HABITS = ['Không hút', 'Thỉnh thoảng', 'Không thích
 export const PET_HABITS = ['Yêu mèo', 'Yêu chó', 'Cả chó và mèo', 'Không nuôi'];
 
 
-export const PRESET_AVATARS = [
-  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80',
-];
-
 export const useProfileController = () => {
   const { currentUser, updateCurrentUserProfile } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [availableInterests, setAvailableInterests] = useState([]);
 
   useEffect(() => {
-    mockService.getInterests().then(setAvailableInterests);
+    api('/interests').then(setAvailableInterests).catch(err=>message.error(err.message));
   }, []);
 
   const handleUpdateProfile = async (values) => {
@@ -127,18 +93,14 @@ export const useProfileController = () => {
   };
 
   const computedCurrentUser = useMemo(() => {
-    return UserModel.withComputedFields(currentUser);
+    return currentUser && {...currentUser,age:UserModel.calculateAge(currentUser.birthDate)};
   }, [currentUser]);
 
   return {
     currentUser: computedCurrentUser,
     isSubmitting,
     availableInterests,
-    majors: PTIT_MAJORS,
-    cohorts: PTIT_COHORTS,
-    campuses: PTIT_CAMPUSES,
     connectionGoals: CONNECTION_GOALS,
-    presetAvatars: PRESET_AVATARS,
     genders: GENDERS,
     zodiacSigns: ZODIAC_SIGNS,
     mbtiTypes: MBTI_TYPES,

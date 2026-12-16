@@ -29,23 +29,26 @@ export const MatchModal = ({ data, onClose }) => {
       centered
       width={420}
       closable={false}
-      bodyStyle={{
-        textAlign: 'center',
-        padding: '36px 24px 28px',
-        background: 'linear-gradient(135deg, #fff 0%, #fff5f5 100%)',
-        borderRadius: 20,
+      styles={{
+        body: {
+          textAlign: 'center',
+          padding: '36px 24px 28px',
+          background: 'linear-gradient(135deg, #fffcf7 0%, #fff1f2 100%)',
+          borderRadius: 20,
+        },
       }}
     >
-      <div style={{ marginBottom: 12 }}>
-        <HeartFilled style={{ fontSize: 52, color: '#e60012', filter: 'drop-shadow(0 4px 10px rgba(230,0,18,0.3))' }} />
+      <div className="match-pop" style={{ marginBottom: 12 }}>
+        <HeartFilled style={{ fontSize: 52, color: 'var(--date-red)', filter: 'drop-shadow(0 4px 10px rgba(207,32,56,0.28))' }} />
       </div>
 
-      <Title level={2} style={{ color: '#e60012', marginBottom: 4 }}>
+      <Title level={2} style={{ color: 'var(--date-red)', fontFamily: 'var(--display)', marginBottom: 4 }}>
         Ghép đôi thành công!
       </Title>
 
       <Text type="secondary" style={{ fontSize: 15 }}>
-        Bạn và <Text strong>{user2.displayName}</Text> đã cùng tương thích với nhau!
+        Bạn và <Text strong>{user2.displayName}</Text>{data.match?.source === 'random'
+          ? ' đã được ghép ngẫu nhiên.' : ' đã thích nhau!'}
       </Text>
 
       {/* Dual Avatars with Heart Badge */}
@@ -74,7 +77,7 @@ export const MatchModal = ({ data, onClose }) => {
             width: 36,
             height: 36,
             borderRadius: '50%',
-            background: '#e60012',
+            background: 'var(--date-red)',
             color: '#fff',
             display: 'flex',
             alignItems: 'center',
@@ -110,13 +113,13 @@ export const MatchModal = ({ data, onClose }) => {
           block
           onClick={handleMessageNow}
           style={{
-            background: 'linear-gradient(90deg, #e60012 0%, #ff4d4f 100%)',
+            background: 'linear-gradient(90deg, #cf2038 0%, #e14d60 100%)',
             border: 'none',
             borderRadius: 12,
             height: 48,
             fontSize: 16,
             fontWeight: 600,
-            boxShadow: '0 6px 16px rgba(230,0,18,0.3)',
+            boxShadow: '0 6px 16px rgba(207,32,56,0.28)',
           }}
         >
           Nhắn tin ngay

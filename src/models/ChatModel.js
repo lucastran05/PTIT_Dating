@@ -1,6 +1,6 @@
 /**
  * ChatModel
- * Pure JavaScript business logic for Conversations, Messages, Unread calculations, and Auto-reply selection.
+ * Pure JavaScript business logic for Conversations, Messages, and unread counts.
  */
 
 export const ChatModel = {
@@ -99,47 +99,5 @@ export const ChatModel = {
     const hours = String(date.getHours()).padStart(2, '0');
     const minutes = String(date.getMinutes()).padStart(2, '0');
     return `${hours}:${minutes}`;
-  },
-
-  /**
-   * Intelligently selects an auto-reply based on message context
-   */
-  selectAutoReply(userMessageContent = '', repliesDataset = {}) {
-    const lower = userMessageContent.toLowerCase();
-    let category = 'general';
-
-    if (
-      lower.includes('học') ||
-      lower.includes('môn') ||
-      lower.includes('thi') ||
-      lower.includes('đồ án') ||
-      lower.includes('thư viện') ||
-      lower.includes('code')
-    ) {
-      category = 'study';
-    } else if (
-      lower.includes('ăn') ||
-      lower.includes('quán') ||
-      lower.includes('bún') ||
-      lower.includes('uống') ||
-      lower.includes('trà') ||
-      lower.includes('cà phê') ||
-      lower.includes('cafe')
-    ) {
-      category = 'food';
-    } else if (
-      lower.includes('hẹn') ||
-      lower.includes('đi chơi') ||
-      lower.includes('dạo') ||
-      lower.includes('thích') ||
-      lower.includes('tối') ||
-      lower.includes('cuối tuần')
-    ) {
-      category = 'dating';
-    }
-
-    const pool = repliesDataset[category] || repliesDataset.general || ['Chào bạn nhé!'];
-    const randomIndex = Math.floor(Math.random() * pool.length);
-    return pool[randomIndex];
   },
 };

@@ -105,7 +105,7 @@ export const ChatView = () => {
               width="85%"
               open={showProfilePanel && !!activeConversation}
               onClose={() => setShowProfilePanel(false)}
-              bodyStyle={{ padding: 0 }}
+              styles={{ body: { padding: 0 } }}
             >
               <ChatUserProfilePanel
                 user={activeConversation?.otherUser}

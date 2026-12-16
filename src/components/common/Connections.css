@@ -1,0 +1,157 @@
+﻿/* Limit the paper palette to these routes, including Ant portals. */
+body:has(.connections) {
+  --date-bg: #faf8f4;
+  --date-grad: #c2223c;
+  --date-red: #bd203b;
+  background: var(--date-bg);
+}
+body:has(.connections) .ant-btn-primary:not(:disabled) { box-shadow: none !important }
+.connections {
+  --rule: #ded9d1;
+  --muted: #655f59;
+  width: min(1080px, 92%);
+  margin: 38px auto;
+}
+.connections button {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.connections header, .collection-tools, .collection-tools [role=group],
+.album-status, .pair-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.connections h1 {
+  margin: 0;
+  font: 600 44px/1.2 var(--display);
+  letter-spacing: -.05em;
+}
+.connections a, .connections .pair-profile, .collection-empty button {
+  color: var(--date-red);
+  font-weight: 700;
+}
+.connections a:hover, .pair-profile:hover, .pair-actions button:last-child:hover { text-decoration: underline }
+.connections header .anticon, .pair-profile .anticon { margin-left: 5px }
+.collection-tools { border-bottom: 1px solid var(--rule); margin: 20px 0 28px }
+.collection-tools [role=group] { gap: 28px }
+.collection-tools [role=group] button {
+  padding: 17px 0;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-weight: 600;
+  color: var(--muted);
+}
+.collection-tools [role=group] button span { margin-left: 3px; font-size: 12px }
+.collection-tools [role=group] button[aria-pressed=true] { border-color: currentColor; color: var(--date-red) }
+.collection-tools [role=group] button:hover { color: var(--date-red) }
+.collection-tools .ant-input-affix-wrapper {
+  width: 286px;
+  padding: 8px 14px;
+  margin-bottom: 10px;
+  border-radius: 24px;
+  border-color: var(--rule);
+  box-shadow: none;
+}
+.collection-tools .ant-input-affix-wrapper:focus-within { border-color: var(--date-red) }
+.collection-tools .ant-input-prefix { margin-right: 10px }
+.collection-tools input::placeholder { color: #746d67 }
+.collection-empty { padding: 80px 0; text-align: center }
+.collection-empty p { font: 500 22px var(--display) }
+.liked-album { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 32px 26px }
+.liked-album article { display: flex; flex-direction: column }
+.connections img { object-fit: cover; object-position: 50% 35%; display: block; background: #ece6dd }
+.album-profile img { width: 100%; aspect-ratio: 1 / 1.03; border-radius: 14px; margin-bottom: 16px }
+.album-profile strong { font: 600 23px/1.3 var(--display); letter-spacing: -.035em }
+.album-profile strong span { font-weight: 400 }
+.album-profile:hover strong { color: var(--date-red) }
+.album-profile small { display: block; color: var(--muted); font-size: 14px; margin: 5px 0 15px }
+.album-status { margin-top: auto; border-top: 1px solid var(--rule); font-size: 13px; min-height: 48px }
+.album-status > span { color: var(--muted) }
+.album-status .anticon { margin-right: 4px; font-size: 15px }
+.album-status .anticon-heart { color: var(--date-red) }
+.album-status a { padding: 12px 0 }
+.pair-browser { display: grid; grid-template-columns: 31% minmax(0,1fr); gap: 32px; align-items: start }
+.pair-list { max-height: 62vh; overflow: auto }
+.pair-list button {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 18px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.pair-list button:hover { background: #f2eee8 }
+.pair-list button[aria-pressed=true] { background: #f4e8e3; box-shadow: inset 3px 0 var(--date-red) }
+.pair-list button:focus-visible { outline-offset: -2px }
+.pair-list img { flex-shrink: 0; width: 62px; height: 62px; border-radius: 50% }
+.pair-preview { flex: 1; min-width: 0; display: grid; gap: 4px; color: var(--muted) }
+.pair-preview strong { font-size: 16px; color: var(--date-text) }
+.pair-preview span, .pair-preview strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pair-preview time { font-size: 12px }
+.pair-selected { display: grid; grid-template-columns: 45% 55%; background: #fff; border-radius: 16px; overflow: hidden }
+.pair-photo { position: relative; min-height: 420px }
+.pair-photo:focus-visible { outline-offset: -4px }
+.pair-photo img { position: absolute; inset: 0; width: 100%; height: 100% }
+.pair-story { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(20px, 2.4vw, 36px) }
+.pair-story small, .pair-story p, .pair-actions button:last-child { color: var(--muted); font-size: 13px }
+.pair-story h2 { margin: 16px 0 6px; font-size: 25px; letter-spacing: -.04em; line-height: 1.25 }
+.pair-story p { margin: 0 }
+.pair-story blockquote { font: italic 500 21px/1.5 var(--display); margin: 26px 0 12px; overflow-wrap: anywhere }
+.pair-profile { min-height: 40px }
+.pair-actions { width: 100%; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 24px }
+.pair-actions button { min-height: 44px }
+.pair-actions button:first-child { color: white; background: var(--date-red); border-radius: 28px; padding: 0 22px; font-weight: 700 }
+.pair-actions button:first-child:hover { background: #991830 }
+.pair-actions .anticon { margin-right: 6px }
+.pair-mobile-name, .pair-last { display: none }
+@media(max-width: 970px) {
+  .pair-browser { grid-template-columns: minmax(0,1fr); gap: 18px }
+  .pair-list { display: flex; gap: 10px }
+  .pair-list button { width: 200px; flex-shrink: 0; padding: 10px; border: 0; border-radius: 8px }
+  .pair-list img { height: 44px; width: 44px }
+  .pair-preview strong { font-size: 14px }
+  .pair-preview time { display: none }
+  .liked-album { gap: 22px 16px }
+  .album-profile strong { font-size: 19px }
+}
+@media(max-width: 760px) {
+  .connections { margin: 20px auto }
+  .connections h1 { font-size: 32px }
+  .connections header a { font-size: 13px }
+  .collection-tools { flex-direction: column-reverse; margin: 18px 0 }
+  .collection-tools .ant-input-affix-wrapper { width: 100%; margin: 0; font-size: 16px }
+  .collection-tools [role=group] { width: 100%; gap: 4px; font-size: 13px }
+  .collection-tools [role=group] button { padding: 14px 0 }
+  .liked-album { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 14px }
+  .album-profile img { aspect-ratio: 4/5; margin-bottom: 10px; border-radius: 10px }
+  .album-profile strong { font-size: 17px }
+  .album-profile small { font-size: 12px; margin: 5px 0 10px }
+  .album-status { font-size: 12px; min-height: 44px }
+  .album-status a { text-align: center; width: 40px }
+  .album-status a span:not(.anticon) { display: none }
+  .album-status a .anticon { font-size: 18px; margin: 0 }
+}
+@media(max-width: 600px) {
+  .pair-list button { flex-direction: column; width: 106px; gap: 6px; padding: 6px 0; border-radius: 0 }
+  .pair-list button[aria-pressed=true] { background: none; box-shadow: inset 0 -2px var(--date-red) }
+  .pair-list img { width: 54px; height: 54px }
+  .pair-preview { width: 100%; text-align: center }
+  .pair-preview strong { font-size: 12px }
+  .pair-preview span, .pair-preview .pair-full-name { display: none }
+  .pair-preview .pair-mobile-name { display: block }
+  .pair-last { display: block; order: 5; margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 12px; width: 100%; overflow-wrap: anywhere }
+  .pair-last p { margin-top: 4px }
+  .pair-story blockquote, .pair-story .pair-profile { order: 4 }
+  .pair-selected { grid-template-columns: 1fr }
+  .pair-photo { min-height: 0; height: clamp(148px, 24svh, 260px) }
+  .pair-story { padding: 18px }
+  .pair-story h2 { font-size: 22px; margin-top: 6px }
+  .pair-story blockquote { font-size: 18px; margin: 12px 0 4px }
+  .pair-actions { padding-top: 12px }
+}

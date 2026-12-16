@@ -44,11 +44,11 @@ export const DiscoverLeftSidebar = ({
               {currentUser?.displayName}
             </Title>
             <Text type="secondary" style={{ fontSize: 12 }} ellipsis>
-              {currentUser?.major}
+              {currentUser?.occupation}
             </Text>
             <div>
               <Tag color="red" style={{ fontSize: 10, padding: '0 6px', borderRadius: 8, marginTop: 2 }}>
-                <EnvironmentOutlined /> {currentUser?.campus}
+                <EnvironmentOutlined /> {currentUser?.currentAddress?.province}
               </Tag>
             </div>
           </div>

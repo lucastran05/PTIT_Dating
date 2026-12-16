@@ -1,3 +1,4 @@
+import { commonGround, preferences } from './Pairing.js';
 /**
  * UserModel
  * Pure JavaScript business logic for User entity (no React/Ant Design dependencies).
@@ -6,8 +7,44 @@
 import {
   calculateRegionalProximity,
   checkSameHometown,
-  formatFullAddress,
 } from '../data/vietnamAddressData.js';
+
+export const visibilityGroups = [
+  { key: 'intro', label: 'Giới thiệu và mong muốn hẹn hò', fields: ['bio', 'datingPrompt', 'connectionGoal'] },
+  { key: 'study', label: 'Nghề nghiệp hoặc lĩnh vực', fields: ['occupation'] },
+  { key: 'personal', label: 'Giới tính, chiều cao, cung hoàng đạo và MBTI', fields: ['gender', 'height', 'zodiac', 'mbti'] },
+  { key: 'interests', label: 'Sở thích', fields: ['interests'] },
+  { key: 'preferences', label: 'Lịch rảnh, hoạt động và cách kết nối', fields: preferences.map(({ key }) => key) },
+  { key: 'lifestyle', label: 'Thể thao và thú cưng', sensitive: true, fields: ['workout', 'pet'] },
+  { key: 'hometown', label: 'Quê quán (tỉnh/thành)', sensitive: true, fields: ['hometown'] },
+  { key: 'residence', label: 'Nơi ở hiện tại (tỉnh/thành)', sensitive: true, fields: [] },
+  { key: 'distance', label: 'Khoảng cách ước tính', sensitive: true, fields: [] },
+];
+
+export function visibilityOf(user, group) {
+  const value = user.visibility?.[group.key];
+  return value ?? (group.sensitive ? 'hidden' : 'public');
+}
+
+// Only copy fields intended for the viewer. Keep raw addresses for filtering.
+function visibleProfile(profile, viewer, matched) {
+  const { id, displayName, avatar, age } = profile;
+  const result = { id, displayName, avatar, age };
+  for (const group of visibilityGroups) {
+    const mode = visibilityOf(profile, group);
+    const visible = mode === 'public' ? !group.sensitive : mode === 'matched' && matched;
+    if (!visible) continue;
+    for (const field of group.fields) result[field] = profile[field];
+    if (group.key === 'residence' && profile.currentAddress?.province) {
+      result.currentAddress = { province: profile.currentAddress.province };
+    }
+    if (group.key === 'distance' && profile.location?.distance != null) {
+      result.location = { distance: profile.location.distance };
+    }
+  }
+  result.shared = commonGround(viewer, result);
+  return result;
+}
 
 export const UserModel = {
   /**
@@ -27,7 +64,7 @@ export const UserModel = {
 
   /**
    * Validates profile updates:
-   * - Required fields: displayName, birthDate, major, cohort, campus, connectionGoal
+   * - Required fields: displayName, birthDate, connectionGoal
    * - No whitespace-only strings
    * - Age >= 18
    * - Not in future
@@ -52,18 +89,6 @@ export const UserModel = {
           errors.birthDate = 'Bạn phải từ đủ 18 tuổi trở lên để sử dụng dịch vụ';
         }
       }
-    }
-
-    if (!data.major || !data.major.trim()) {
-      errors.major = 'Vui lòng chọn ngành học';
-    }
-
-    if (!data.cohort || !data.cohort.trim()) {
-      errors.cohort = 'Vui lòng chọn khóa học';
-    }
-
-    if (!data.campus || !data.campus.trim()) {
-      errors.campus = 'Vui lòng chọn cơ sở đào tạo';
     }
 
     if (!data.connectionGoal || !data.connectionGoal.trim()) {
@@ -93,110 +118,19 @@ export const UserModel = {
   withComputedFields(user, currentUser = null) {
     if (!user) return null;
 
-    // Normalizing 3-level Current Living Address (Nơi ở hiện tại)
-    let currentAddress = user.currentAddress;
-    if (!currentAddress || !currentAddress.province) {
-      const isHCM =
-        user.campus === 'TP.HCM' ||
-        (user.location?.area || '').includes('Thủ Đức') ||
-        (user.location?.district || '').includes('Thủ Đức');
-
-      if (isHCM) {
-        currentAddress = {
-          province: 'TP. Hồ Chí Minh',
-          district: 'TP. Thủ Đức',
-          ward: 'Phường Hiệp Phú',
-          street: 'Ký túc xá / Trọ Man Thiện (gần PTIT CS2)',
-          fullAddress: 'Phường Hiệp Phú, TP. Thủ Đức, TP. Hồ Chí Minh',
-        };
-      } else {
-        const area = user.location?.area || '';
-        const isTrieuKhuc = area.includes('Triều Khúc');
-        const isVanQuan = area.includes('Văn Quán');
-        const isThanhXuan = area.includes('Thanh Xuân');
-        const isCauGiay = area.includes('Cầu Giấy');
-
-        const district = isCauGiay
-          ? 'Quận Cầu Giấy'
-          : isThanhXuan
-          ? 'Quận Thanh Xuân'
-          : isTrieuKhuc
-          ? 'Huyện Thanh Trì'
-          : 'Quận Hà Đông';
-
-        const ward = isCauGiay
-          ? 'Phường Dịch Vọng Hậu'
-          : isTrieuKhuc
-          ? 'Xã Tân Triều'
-          : isVanQuan
-          ? 'Phường Văn Quán'
-          : 'Phường Mộ Lao';
-
-        currentAddress = {
-          province: 'Hà Nội',
-          district,
-          ward,
-          street: area || 'Gần Học viện PTIT',
-          fullAddress: formatFullAddress({
-            province: 'Hà Nội',
-            district,
-            ward,
-            street: '',
-          }),
-        };
-      }
-    }
-
-    // Hometown (Quê quán gốc - phân biệt với nơi ở hiện tại)
-    const hometown = user.hometown || (user.campus === 'TP.HCM' ? 'Đồng Nai' : 'Hà Nội');
-
-    // Calculate regional proximity and hometown overlap if currentUser is provided
-    let regionalMatch = null;
-    let isSameHometown = false;
-
-    if (currentUser) {
-      const currentCurrAddr = currentUser.currentAddress || {
-        province: currentUser.campus === 'TP.HCM' ? 'TP. Hồ Chí Minh' : 'Hà Nội',
-        district: currentUser.campus === 'TP.HCM' ? 'TP. Thủ Đức' : 'Quận Hà Đông',
-        ward: currentUser.campus === 'TP.HCM' ? 'Phường Hiệp Phú' : 'Phường Mộ Lao',
-      };
-
-      regionalMatch = calculateRegionalProximity(currentCurrAddr, currentAddress);
-      isSameHometown = checkSameHometown(currentUser.hometown, hometown);
-    }
-
     return {
       ...user,
       age: this.calculateAge(user.birthDate),
-      gender: user.gender || 'Chưa cập nhật',
-      height: user.height || 165,
-      hometown,
-      currentAddress,
-      regionalMatch,
-      isSameHometown,
-      zodiac: user.zodiac || 'Kim Ngưu',
-      mbti: user.mbti || 'INFP',
-      workout: user.workout || 'Thỉnh thoảng',
-      drinking: user.drinking || 'Không uống',
-      smoking: user.smoking || 'Không hút',
-      pet: user.pet || 'Yêu mèo',
-      datingPrompt: user.datingPrompt || '',
-      studentId:
-        user.studentId ||
-        (user.cohort ? `${user.cohort}DCCN${user.id?.replace('user-', '')?.padStart(3, '0')}` : 'B22DCCN001'),
-      email: user.email || `${user.displayName?.toLowerCase().replace(/\s+/g, '')}@ptit.edu.vn`,
-      location: user.location || {
-        area:
-          currentAddress.ward && currentAddress.district
-            ? `${currentAddress.ward}, ${currentAddress.district}`
-            : user.campus === 'TP.HCM'
-            ? 'Cơ sở Man Thiện - Lê Văn Việt'
-            : 'Km10 Nguyễn Trãi (Quanh Học viện PTIT)',
-        district: currentAddress.district || (user.campus === 'TP.HCM' ? 'TP. Thủ Đức' : 'Hà Đông'),
-        distance: 1.2,
-        hideExact: true,
-      },
+      shared: commonGround(currentUser,user),
+      regionalMatch: currentUser?.currentAddress && user.currentAddress
+        ? calculateRegionalProximity(currentUser.currentAddress,user.currentAddress) : null,
+      isSameHometown: checkSameHometown(currentUser?.hometown,user.hometown),
     };
+  },
+
+  forViewer(user, viewer, matched = false) {
+    if (!user) return null;
+    return visibleProfile({ ...user, age: this.calculateAge(user.birthDate) }, viewer, matched);
   },
 
   /**
@@ -206,7 +140,7 @@ export const UserModel = {
    * - Exclude blocked or blocking profiles
    * - Exclude users with active matches
    * - Apply filter conditions:
-   *    + Age range, Campus, Connection Goal, Interests
+   *    + Age range, Connection Goal, Interests
    *    + Regional scope (same ward / same district / same province / same hometown)
    *    + 3-level manual address search (province, district, ward)
    */
@@ -242,11 +176,6 @@ export const UserModel = {
       if (filters.ageRange && Array.isArray(filters.ageRange)) {
         const [minAge, maxAge] = filters.ageRange;
         if (age < minAge || age > maxAge) return false;
-      }
-
-      // 6. Campus filter
-      if (filters.campus && filters.campus !== 'all') {
-        if (user.campus !== filters.campus) return false;
       }
 
       // 7. Connection goal filter
@@ -287,17 +216,9 @@ export const UserModel = {
       // 11. Regional Scope Filter (Thuật toán tìm kiếm theo vùng nơi ở hiện tại):
       // Options: 'same_ward' | 'same_district' | 'same_province' | 'same_hometown'
       if (filters.regionalScope && filters.regionalScope !== 'all' && resolvedCurrentUser) {
-        const myAddr = resolvedCurrentUser.currentAddress || {
-          province: resolvedCurrentUser.campus === 'TP.HCM' ? 'TP. Hồ Chí Minh' : 'Hà Nội',
-          district: resolvedCurrentUser.campus === 'TP.HCM' ? 'TP. Thủ Đức' : 'Quận Hà Đông',
-          ward: resolvedCurrentUser.campus === 'TP.HCM' ? 'Phường Hiệp Phú' : 'Phường Mộ Lao',
-        };
-
-        const targetAddr = user.currentAddress || {
-          province: user.campus === 'TP.HCM' ? 'TP. Hồ Chí Minh' : 'Hà Nội',
-          district: user.campus === 'TP.HCM' ? 'TP. Thủ Đức' : 'Quận Hà Đông',
-          ward: user.campus === 'TP.HCM' ? 'Phường Hiệp Phú' : 'Phường Mộ Lao',
-        };
+        const myAddr = resolvedCurrentUser.currentAddress || {};
+        const targetAddr = user.currentAddress || {};
+        if (filters.regionalScope !== 'same_hometown' && (!myAddr.province || !targetAddr.province)) return false;
 
         const myProv = (myAddr.province || '').toLowerCase().trim();
         const targetProv = (targetAddr.province || '').toLowerCase().trim();
@@ -308,7 +229,7 @@ export const UserModel = {
 
         if (filters.regionalScope === 'same_ward') {
           // Phải cùng cả Tỉnh/TP và Phường/Xã (Cơ cấu 2 cấp mới)
-          if (myProv !== targetProv || myWard !== targetWard) {
+          if (!myWard || myProv !== targetProv || myWard !== targetWard) {
             return false;
           }
         } else if (filters.regionalScope === 'same_district') {
@@ -357,6 +278,8 @@ export const UserModel = {
 
     const enriched = filtered.map((user) => this.withComputedFields(user, resolvedCurrentUser));
 
+    enriched.sort((a, b) => b.shared.length - a.shared.length);
+
     // Sort by proximity score if regional matching is preferred or enabled
     if (filters.sortByProximity && resolvedCurrentUser) {
       enriched.sort((a, b) => {
@@ -366,6 +289,6 @@ export const UserModel = {
       });
     }
 
-    return enriched;
+    return enriched.map(profile => this.forViewer(profile, resolvedCurrentUser));
   },
 };

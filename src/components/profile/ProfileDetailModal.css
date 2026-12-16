@@ -1,0 +1,83 @@
+﻿.profile-sheet.ant-modal {
+  --sheet-line: #e6e0d8;
+  --sheet-muted: #655e59;
+  --sheet-ink: #272122;
+  --sheet-accent: #b51e38;
+  --sheet-height: calc(100dvh - 48px);
+  padding: 0;
+}
+.profile-sheet:has(.profile-decisions) { --sheet-height: calc(100dvh - 118px) }
+.profile-sheet .ant-modal-content {
+  border-radius: 20px;
+  padding: 0;
+  background: #fffdf9;
+  overflow: hidden;
+}
+.profile-sheet .profile-sheet-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.profile-sheet .ant-modal-close {
+  width: 40px;
+  height: 40px;
+  inset: 12px 12px auto auto;
+  background: #fffdf9;
+  color: var(--sheet-ink);
+  border-radius: 50%;
+}
+.profile-sheet .ant-modal-close:hover { background: #f0ebe4 }
+.profile-spread {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  color: var(--sheet-ink);
+}
+.profile-image { position: relative; background: #e9e4de; min-height: min(480px, var(--sheet-height)) }
+.profile-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35% }
+.profile-copy {
+  max-height: var(--sheet-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 40px 36px 34px;
+  outline-offset: -3px;
+}
+.profile-copy h2 { margin: 0 22px 6px 0; font: 600 32px/1.25 var(--display); letter-spacing: -.04em }
+.profile-copy h2 span { color: var(--sheet-muted); font-size: .72em; font-weight: 400; white-space: nowrap }
+.profile-copy p { margin: 0 }
+.profile-academics { color: var(--sheet-muted); line-height: 1.6 }
+.profile-copy .profile-goal, .profile-proximity { font-weight: 600; color: var(--sheet-accent); font-size: 13px }
+.profile-copy .profile-goal { display: flex; align-items: center; gap: 7px; margin-top: 10px }
+.profile-goal .anticon { font-size: 16px }
+.profile-copy blockquote {
+  margin: 24px 0 18px;
+  padding-left: 17px;
+  border-left: 2px solid var(--sheet-accent);
+  font: italic 500 21px/1.5 var(--display);
+  letter-spacing: -.015em;
+}
+.profile-copy .profile-bio { font-size: 15px; line-height: 1.7; margin-top: 16px; color: #49413c; white-space: pre-line }
+.profile-copy dl { border-block: 1px solid var(--sheet-line); padding: 12px 0; margin: 22px 0 16px }
+.profile-copy dl div { display: grid; grid-template-columns: 96px 1fr; padding: 4px 0 }
+.profile-copy dt { color: var(--sheet-muted) }
+.profile-copy dd { margin: 0; font-weight: 500 }
+.profile-copy h3 { margin: 18px 0 10px; font-size: 15px; font-weight: 700 }
+.profile-copy ul { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 0; list-style: none }
+.profile-copy li { padding: 5px 12px; border-radius: 18px; background: #f2eee8; font-size: 13px }
+.profile-decisions { display: flex; gap: 10px; padding: 13px 28px; justify-content: flex-end; border-top: 1px solid var(--sheet-line) }
+.profile-decisions .ant-btn { border-radius: 24px; height: 42px; font-weight: 600; padding-inline: 22px }
+.profile-decisions .ant-btn-text { color: var(--sheet-muted); margin-right: auto; padding-inline: 8px }
+.profile-decisions .ant-btn-primary:not(:disabled) { background: var(--sheet-accent) !important; box-shadow: none !important }
+@media (max-width: 760px) {
+  .profile-sheet.ant-modal { max-width: min(490px, calc(100vw - 24px)); top: 0; margin: 0 auto }
+  .profile-spread { display: block; overflow-y: auto; max-height: var(--sheet-height); overscroll-behavior: contain }
+  .profile-image { min-height: 0; height: clamp(185px, 34dvh, 340px) }
+  .profile-copy { max-height: none; overflow: visible; padding: 22px 20px 26px }
+  .profile-copy h2 { font-size: 26px; margin-right: 0 }
+  .profile-copy blockquote { font-size: 18px; margin: 18px 0 14px; padding-left: 12px }
+  .profile-copy dl div { grid-template-columns: 80px 1fr; font-size: 13px }
+  .profile-decisions { padding: 12px; gap: 6px }
+  .profile-decisions .ant-btn { padding-inline: 9px; gap: 5px; font-size: 13px }
+}

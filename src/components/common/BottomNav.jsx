@@ -2,16 +2,16 @@ import React from 'react';
 import { Badge } from 'antd';
 import {
   CompassOutlined,
+  SwapOutlined,
   HeartOutlined,
-  TeamOutlined,
+  CommentOutlined,
   MessageOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 export const BottomNav = () => {
-  const navigate = useNavigate();
   const location = useLocation();
   const { currentUser, unreadCount } = useAuth();
 
@@ -27,8 +27,9 @@ export const BottomNav = () => {
 
   const tabs = [
     { key: '/discover', icon: <CompassOutlined />, label: 'Khám phá' },
+    { key: '/random', icon: <SwapOutlined />, label: 'Ngẫu nhiên' },
     { key: '/likes', icon: <HeartOutlined />, label: 'Đã thích' },
-    { key: '/matches', icon: <TeamOutlined />, label: 'Ghép đôi' },
+    { key: '/forum', icon: <CommentOutlined />, label: 'Diễn đàn' },
     {
       key: '/chat',
       icon: (
@@ -42,21 +43,22 @@ export const BottomNav = () => {
   ];
 
   return (
-    <div className="mobile-bottom-nav">
+    <nav className="mobile-bottom-nav" aria-label="Điều hướng chính">
       {tabs.map((tab) => {
         const isActive = currentPath.startsWith(tab.key);
         return (
-          <div
+          <NavLink
             key={tab.key}
-            onClick={() => navigate(tab.key)}
+            to={tab.key}
+            aria-current={isActive ? 'page' : undefined}
             className={`mobile-nav-item ${isActive ? 'active' : ''}`}
           >
             <div className="mobile-nav-icon">{tab.icon}</div>
             <span className="mobile-nav-label">{tab.label}</span>
-          </div>
+          </NavLink>
         );
       })}
-    </div>
+    </nav>
   );
 };
 

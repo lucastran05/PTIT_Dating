@@ -10,13 +10,14 @@ function App() {
     <ConfigProvider
       theme={{
         token: {
-          colorPrimary: '#e60012',
-          colorLink: '#e60012',
-          colorSuccess: '#52c41a',
-          colorWarning: '#faad14',
-          colorError: '#ff4d4f',
-          borderRadius: 10,
-          fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          colorPrimary: '#e11d48',
+          colorLink: '#e11d48',
+          colorSuccess: '#16a34a',
+          colorWarning: '#f97316',
+          colorError: '#dc2626',
+          borderRadius: 12,
+          fontFamily: 'var(--sans)',
+          colorText: '#261f20',
         },
       }}
     >

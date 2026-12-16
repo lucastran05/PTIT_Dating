@@ -16,7 +16,6 @@ import {
   StopOutlined,
   UserDeleteOutlined,
   CloseOutlined,
-  HomeOutlined,
 } from '@ant-design/icons';
 import { FALLBACK_IMAGE } from '../../data/profiles';
 
@@ -113,18 +112,6 @@ export const ChatUserProfilePanel = ({
                 boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
               }}
             />
-            <div
-              style={{
-                position: 'absolute',
-                bottom: 4,
-                right: 4,
-                width: 14,
-                height: 14,
-                borderRadius: '50%',
-                background: '#52c41a',
-                border: '2px solid #fff',
-              }}
-            />
           </div>
 
           <Title level={4} style={{ margin: 0, fontWeight: 700, color: '#1f1f1f' }}>
@@ -137,20 +124,14 @@ export const ChatUserProfilePanel = ({
           </Title>
 
           <Text type="secondary" style={{ fontSize: 13, display: 'block', marginTop: 2 }}>
-            {user.major}
+            {user.occupation}
           </Text>
 
-          {/* PTIT Tags */}
+          {/* Profile tags */}
           <Space orientation="horizontal" size={[6, 6]} wrap style={{ justifyContent: 'center', marginTop: 8 }}>
-            <Tag color="red" style={{ borderRadius: 10, margin: 0, fontSize: 11 }}>
-              <UserOutlined /> Khóa {user.cohort || 'D21'}
-            </Tag>
-            <Tag color="blue" style={{ borderRadius: 10, margin: 0, fontSize: 11 }}>
-              <EnvironmentOutlined /> {user.campus || 'Hà Nội'}
-            </Tag>
             {user.gender && (
               <Tag color="purple" style={{ borderRadius: 10, margin: 0, fontSize: 11 }}>
-                {user.gender === 'female' ? 'Nữ' : user.gender === 'male' ? 'Nam' : 'Khác'}
+                {user.gender === 'female' ? 'Nữ' : user.gender === 'male' ? 'Nam' : user.gender}
               </Tag>
             )}
           </Space>
@@ -158,46 +139,13 @@ export const ChatUserProfilePanel = ({
 
         <Divider style={{ margin: '14px 0' }} />
 
-        {/* Location / Current Residence & Hometown */}
-        <div style={{ marginBottom: 16 }}>
-          <Text type="secondary" style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', display: 'block', marginBottom: 6 }}>
-            Nơi ở hiện tại & Quê quán
-          </Text>
-          <div
-            style={{
-              background: '#fafafa',
-              borderRadius: 12,
-              padding: '10px 12px',
-              border: '1px solid #f0f0f0',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6, marginBottom: 4 }}>
-              <EnvironmentOutlined style={{ color: '#e60012', fontSize: 14, marginTop: 2 }} />
-              <div>
-                <Text style={{ fontSize: 11, color: '#888', display: 'block' }}>Nơi ở hiện tại</Text>
-                <Text strong style={{ fontSize: 13, color: '#262626' }}>
-                  {user.currentAddress?.ward
-                    ? (user.currentAddress.district
-                        ? `${user.currentAddress.ward}, ${user.currentAddress.district}, ${user.currentAddress.province}`
-                        : `${user.currentAddress.ward}, ${user.currentAddress.province}`)
-                    : user.location?.area || 'Quanh Học viện PTIT'}
-                </Text>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, paddingTop: 6, borderTop: '1px dashed #eee' }}>
-              <span style={{ fontSize: 12, color: '#555' }}>
-                <HomeOutlined style={{ color: '#1677ff', marginRight: 4 }} />
-                Quê quán: <strong>{user.hometown || 'Chưa cập nhật'}</strong>
-              </span>
-              {user.location?.distance && (
-                <span style={{ fontSize: 11, color: '#888' }}>
-                  ~{user.location.distance} km
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
+        {(user.currentAddress || user.hometown || user.location) && (
+          <Space direction="vertical" size={4} style={{ marginBottom: 16 }}>
+            {user.hometown && <Text>Quê quán: <strong>{user.hometown}</strong></Text>}
+            {user.currentAddress && <Text>Nơi ở hiện tại: <strong>{user.currentAddress.province}</strong></Text>}
+            {user.location && <Text>Khoảng cách ước tính: {user.location.distance} km</Text>}
+          </Space>
+        )}
 
         {/* Connection Goal */}
         {user.connectionGoal && (
@@ -269,45 +217,11 @@ export const ChatUserProfilePanel = ({
           </div>
         )}
 
-        {/* Lifestyle / Habits */}
-        {user.habits && (
-          <div style={{ marginBottom: 16 }}>
-            <Text type="secondary" style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', display: 'block', marginBottom: 6 }}>
-              Phong cách sống
-            </Text>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: 8,
-              }}
-            >
-              {user.habits.zodiac && (
-                <div style={{ background: '#f5f5f5', padding: '6px 8px', borderRadius: 8 }}>
-                  <Text type="secondary" style={{ fontSize: 10, display: 'block' }}>Cung hoàng đạo</Text>
-                  <Text strong style={{ fontSize: 11 }}>{user.habits.zodiac}</Text>
-                </div>
-              )}
-              {user.habits.mbti && (
-                <div style={{ background: '#f5f5f5', padding: '6px 8px', borderRadius: 8 }}>
-                  <Text type="secondary" style={{ fontSize: 10, display: 'block' }}>MBTI</Text>
-                  <Text strong style={{ fontSize: 11 }}>{user.habits.mbti}</Text>
-                </div>
-              )}
-              {user.habits.sleepHabit && (
-                <div style={{ background: '#f5f5f5', padding: '6px 8px', borderRadius: 8 }}>
-                  <Text type="secondary" style={{ fontSize: 10, display: 'block' }}>Thói quen</Text>
-                  <Text strong style={{ fontSize: 11 }}>{user.habits.sleepHabit}</Text>
-                </div>
-              )}
-              {user.habits.communicationStyle && (
-                <div style={{ background: '#f5f5f5', padding: '6px 8px', borderRadius: 8 }}>
-                  <Text type="secondary" style={{ fontSize: 10, display: 'block' }}>Giao tiếp</Text>
-                  <Text strong style={{ fontSize: 11 }}>{user.habits.communicationStyle}</Text>
-                </div>
-              )}
-            </div>
-          </div>
+        {(user.workout || user.pet) && (
+          <Space direction="vertical" size={4} style={{ marginBottom: 16 }}>
+            {user.workout && <Text>Thể thao: <strong>{user.workout}</strong></Text>}
+            {user.pet && <Text>Thú cưng: <strong>{user.pet}</strong></Text>}
+          </Space>
         )}
 
         {/* Photos Grid */}

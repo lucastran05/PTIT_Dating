@@ -12,10 +12,11 @@ export const MainLayout = () => {
   const isChatPage = location.pathname.startsWith('/chat');
 
   return (
-    <Layout style={{ minHeight: '100vh', background: '#f5f7fa' }}>
+    <Layout style={{ minHeight: '100vh', background: 'var(--date-bg)' }}>
       <Navbar />
 
       <Content
+        data-page={location.pathname.slice(1)}
         style={{
           display: 'flex',
           flexDirection: 'column',
@@ -27,7 +28,7 @@ export const MainLayout = () => {
         <Outlet />
       </Content>
 
-      {!isChatPage && <Footer />}
+      {!isChatPage && !['/discover', '/random'].includes(location.pathname) && <Footer />}
       <BottomNav />
     </Layout>
   );

@@ -35,16 +35,15 @@ export const FilterDrawer = ({
   onReset,
 }) => {
   const [form] = Form.useForm();
-  const [maxDistance, setMaxDistance] = useState(initialFilters.maxDistance || 15);
+  const [maxDistance, setMaxDistance] = useState(initialFilters.maxDistance || 20);
   const [filterProvince, setFilterProvince] = useState(initialFilters.addressProvince || 'all');
 
   useEffect(() => {
     if (visible) {
       form.setFieldsValue({
-        ageRange: initialFilters.ageRange || [18, 26],
-        campus: initialFilters.campus || 'all',
+        ageRange: initialFilters.ageRange || [18, 120],
         area: initialFilters.area || 'all',
-        maxDistance: initialFilters.maxDistance || 15,
+        maxDistance: initialFilters.maxDistance || 20,
         connectionGoal: initialFilters.connectionGoal || 'all',
         interests: initialFilters.interests || [],
         regionalScope: initialFilters.regionalScope || 'all',
@@ -52,7 +51,7 @@ export const FilterDrawer = ({
         addressWard: initialFilters.addressWard || 'all',
         sortByProximity: initialFilters.sortByProximity !== false,
       });
-      setMaxDistance(initialFilters.maxDistance || 15);
+      setMaxDistance(initialFilters.maxDistance || 20);
       setFilterProvince(initialFilters.addressProvince || 'all');
     }
   }, [visible, initialFilters, form]);
@@ -66,7 +65,7 @@ export const FilterDrawer = ({
 
   const handleResetClick = () => {
     form.resetFields();
-    setMaxDistance(15);
+    setMaxDistance(20);
     setFilterProvince('all');
     onReset();
   };
@@ -98,6 +97,15 @@ export const FilterDrawer = ({
             <EnvironmentOutlined style={{ color: '#e60012', marginRight: 6 }} />
             Lọc theo địa chỉ
           </Text>
+          <Form.Item name="regionalScope" label="So với hồ sơ của bạn" style={{ marginBottom: 12 }}>
+            <Select options={[
+              { value: 'all', label: 'Tất cả' },
+              { value: 'same_hometown', label: 'Cùng quê quán (tỉnh/thành)' },
+              { value: 'same_province', label: 'Cùng tỉnh/thành đang ở' },
+              { value: 'same_ward', label: 'Cùng phường/xã đang ở' },
+            ]} />
+          </Form.Item>
+          <Text strong>Nơi ở hiện tại của người muốn tìm</Text>
 
           <Row gutter={8}>
             <Col span={12}>
@@ -166,12 +174,12 @@ export const FilterDrawer = ({
           <Slider
             range
             min={18}
-            max={30}
+            max={120}
             marks={{
               18: '18',
-              22: '22',
-              26: '26',
-              30: '30',
+              40: '40',
+              70: '70',
+              120: '120',
             }}
           />
         </Form.Item>

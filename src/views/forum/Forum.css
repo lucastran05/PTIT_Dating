@@ -1,0 +1,32 @@
+﻿body:has(.forum) { --date-bg: #faf8f4; --date-grad: #bd203b; background: var(--date-bg) }
+.forum { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; align-items: start; width: min(1160px, 94%); min-width: 0; margin: 28px auto; overflow-wrap: anywhere }
+.forum h1 { font: 700 clamp(30px, 5vw, 40px)/1.2 var(--display); margin: 0 0 20px }
+.forum-compose, .forum article { padding: clamp(12px, 3vw, 22px); margin-bottom: 18px; background: white; border: 1px solid #e8e2da; border-radius: 18px }
+.forum header, .forum-actions, .forum form { display: flex; align-items: center; gap: 10px }
+.forum header > div { flex: 1; min-width: 0 }
+.forum .ant-avatar { flex: none }
+.forum small { display: block; color: #716960; margin-top: 3px }
+.forum textarea.ant-input { margin: 14px 0 0; padding: 0; font-size: 16px }
+.forum p { white-space: pre-wrap; font-size: 15px; line-height: 1.65 }
+.forum-photo { display: block; width: auto; height: auto; max-width: 100%; max-height: min(480px, 60vh); object-fit: contain; margin: 14px auto 0; border-radius: 12px }
+.forum-compose .forum-photo { max-height: min(240px, 36vh) }
+.forum-actions { flex-wrap: wrap; border-top: 1px solid #eee8e2; margin-top: 14px; padding-top: 10px; gap: 4px }
+.forum-actions button { padding-inline: 9px }
+.forum-actions button[aria-pressed=true] { color: var(--date-red) }
+.forum-actions .ant-btn-primary { margin-left: auto; padding-inline: 18px; border-radius: 22px; box-shadow: none !important }
+.forum-upload { display: flex; align-items: center; gap: 7px; position: relative; cursor: pointer; padding: 6px 2px }
+.forum-upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer }
+.forum-upload:focus-within { outline: 2px solid var(--date-red) }
+.forum .forum-comment { background: #faf8f4; border-radius: 12px; padding: 8px 12px; font-size: 14px }
+.forum form { margin-top: 12px }
+.forum form input { min-width: 0 }
+
+.forum-left { position: sticky; top: 92px }
+.forum-left, .forum-feed { min-width: 0 }
+.forum-heading { display:flex; align-items:center; justify-content:space-between; min-height:48px; margin-bottom:20px }
+.forum-heading h2 { font: 700 clamp(19px, 2vw, 26px)/1.2 var(--display); margin: 0 }
+@media (max-width: 850px) {
+  .forum { display:block; margin-top:18px }
+  .forum-left { position:static }
+  .forum-heading { margin-bottom:8px }
+}

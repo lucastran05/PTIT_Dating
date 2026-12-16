@@ -4,9 +4,8 @@
  * Cấp 2: Quận / Huyện / Thị xã / Thành phố thuộc tỉnh (District)
  * Cấp 3: Phường / Xã / Thị trấn (Ward)
  * 
- * Được tối ưu đặc biệt cho sinh viên PTIT (Học viện Công nghệ Bưu chính Viễn thông)
  * với 2 cơ sở chính: Hà Nội (Km10 Nguyễn Trãi, Hà Đông) và TP.HCM (97 Man Thiện, TP. Thủ Đức),
- * cùng mạng lưới trọ sinh viên và danh mục 63 tỉnh thành cả nước.
+ * cùng danh mục 63 tỉnh thành cả nước.
  */
 
 export const VIETNAM_ADDRESS_DATA = [
@@ -15,9 +14,8 @@ export const VIETNAM_ADDRESS_DATA = [
     districts: [
       {
         name: 'Quận Hà Đông',
-        isPrimaryCampus: true, // Khu vực Trụ sở chính PTIT Km10 Nguyễn Trãi
         wards: [
-          'Phường Mộ Lao', // Cạnh PTIT
+          'Phường Mộ Lao',
           'Phường Văn Quán', // Hồ Văn Quán
           'Phường Yết Kiêu',
           'Phường Quang Trung',
@@ -35,10 +33,9 @@ export const VIETNAM_ADDRESS_DATA = [
       },
       {
         name: 'Quận Thanh Xuân',
-        isPrimaryCampus: true, // Sát vách PTIT (Triều Khúc, Nguyễn Trãi)
         wards: [
           'Phường Thanh Xuân Bắc',
-          'Phường Thanh Xuân Nam', // Giáp PTIT
+          'Phường Thanh Xuân Nam',
           'Phường Khương Đình',
           'Phường Khương Mai',
           'Phường Khương Trung',
@@ -52,9 +49,8 @@ export const VIETNAM_ADDRESS_DATA = [
       },
       {
         name: 'Huyện Thanh Trì',
-        isPrimaryCampus: true, // Khu trọ Triều Khúc - Tân Triều của SV PTIT
         wards: [
-          'Xã Tân Triều', // Khu trọ Triều Khúc đông đúc nhất PTIT
+          'Xã Tân Triều',
           'Xã Tả Thanh Oai',
           'Xã Tam Hiệp',
           'Xã Thanh Liệt',
@@ -81,7 +77,7 @@ export const VIETNAM_ADDRESS_DATA = [
       {
         name: 'Quận Nam Từ Liêm',
         wards: [
-          'Phường Trung Văn', // Rất gần PTIT
+          'Phường Trung Văn',
           'Phường Mễ Trì',
           'Phường Mỹ Đình 1',
           'Phường Mỹ Đình 2',
@@ -215,9 +211,8 @@ export const VIETNAM_ADDRESS_DATA = [
     districts: [
       {
         name: 'TP. Thủ Đức',
-        isPrimaryCampus: true, // Cơ sở PTIT 97 Man Thiện
         wards: [
-          'Phường Hiệp Phú', // Vị trí cơ sở PTIT TP.HCM (97 Man Thiện)
+          'Phường Hiệp Phú',
           'Phường Tăng Nhơn Phú A',
           'Phường Tăng Nhơn Phú B',
           'Phường Linh Trung', // Khu Làng Đại học
@@ -846,7 +841,7 @@ export const calculateRegionalProximity = (addr1, addr2) => {
 };
 
 /**
- * Kiểm tra xem 2 người dùng có cùng Quê quán không (Đồng hương PTIT)
+ * Kiểm tra xem 2 người dùng có cùng Quê quán không (Đồng hương)
  */
 export const checkSameHometown = (hometown1, hometown2) => {
   if (!hometown1 || !hometown2) return false;

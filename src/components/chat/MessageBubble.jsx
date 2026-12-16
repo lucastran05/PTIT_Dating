@@ -28,12 +28,13 @@ export const MessageBubble = ({ message, isMe, showDateDivider }) => {
             padding: '10px 16px',
             borderRadius: isMe ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
             background: isMe
-              ? 'linear-gradient(135deg, #e60012 0%, #ff4d4f 100%)'
+              ? 'linear-gradient(135deg, #e11d48 0%, #f97316 100%)'
               : '#ffffff',
-            color: isMe ? '#ffffff' : '#262626',
+            color: isMe ? '#ffffff' : '#261f20',
+            border: isMe ? 'none' : '1px solid #f3d5dc',
             boxShadow: isMe
-              ? '0 2px 8px rgba(230,0,18,0.25)'
-              : '0 2px 8px rgba(0,0,0,0.06)',
+              ? '0 4px 14px rgba(225,29,72,0.24)'
+              : '0 2px 8px rgba(38,31,32,0.05)',
             wordBreak: 'break-word',
             fontSize: 14,
             lineHeight: 1.5,

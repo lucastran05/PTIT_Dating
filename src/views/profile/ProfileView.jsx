@@ -1,3 +1,5 @@
+import { Link, useLocation } from 'react-router-dom';
+import { preferences } from '../../models/Pairing';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Card,
@@ -13,7 +15,6 @@ import {
   Tag,
   Divider,
   message,
-  Tooltip,
   Switch,
 } from 'antd';
 import {
@@ -21,13 +22,10 @@ import {
   SaveOutlined,
   PictureOutlined,
   UploadOutlined,
-  BookOutlined,
   SmileOutlined,
   FireOutlined,
   AimOutlined,
-  SafetyCertificateOutlined,
   EnvironmentOutlined,
-  InfoCircleOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useProfileController } from '../../controllers/useProfileController';
@@ -49,9 +47,6 @@ export const ProfileView = () => {
     currentUser,
     isSubmitting,
     availableInterests,
-    majors,
-    cohorts,
-    campuses,
     connectionGoals,
     genders,
     zodiacSigns,
@@ -64,17 +59,34 @@ export const ProfileView = () => {
   } = useProfileController();
 
   const [form] = Form.useForm();
+  const [position, setPosition] = useState(currentUser?.location || null);
+  const [locating, setLocating] = useState(false);
+  const locate = () => {
+    if (!navigator.geolocation) return message.error('Trình duyệt không hỗ trợ định vị.');
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(({coords}) => {
+      setPosition({lat:Math.round(coords.latitude*100)/100, lng:Math.round(coords.longitude*100)/100});
+      setLocating(false);
+    }, () => {
+      message.error('Không lấy được vị trí. Bạn vẫn có thể lọc theo địa chỉ.');
+      setLocating(false);
+    }, {timeout:10000});
+  };
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#dia-chi') document.getElementById('dia-chi')?.scrollIntoView();
+  }, [hash]);
   const [selectedAvatar, setSelectedAvatar] = useState(currentUser?.avatar || '');
   const [liveAge, setLiveAge] = useState(currentUser?.age || 20);
 
   // Crop modal state
   const [isCropModalVisible, setIsCropModalVisible] = useState(false);
   const [imageToCrop, setImageToCrop] = useState('');
-  const [addressProvince, setAddressProvince] = useState('Hà Nội');
+  const [addressProvince, setAddressProvince] = useState();
   const fileInputRef = useRef(null);
   const initializedUserIdRef = useRef(null);
 
-  const watchedProvince = Form.useWatch('addressProvince', form) || addressProvince || 'Hà Nội';
+  const watchedProvince = Form.useWatch('addressProvince', form) || addressProvince;
 
   const provinceOptions = useMemo(() => {
     return VIETMAP_PROVINCES_LIST.map((p) => ({ label: p, value: p }));
@@ -91,52 +103,35 @@ export const ProfileView = () => {
   const handleProvinceChange = (newProv) => {
     if (!newProv) return;
     setAddressProvince(newProv);
-    const wards = getVietmapWardsByProvince(newProv);
-    const firstWard = wards[0] || 'Phường 1';
-    form.setFieldsValue({
-      addressProvince: newProv,
-      addressWard: firstWard,
-      area: `${firstWard}, ${newProv}`,
-    });
+    form.setFieldsValue({ addressWard: undefined });
   };
 
   useEffect(() => {
     if (currentUser && initializedUserIdRef.current !== currentUser.id) {
       initializedUserIdRef.current = currentUser.id;
-      const userLoc = currentUser.location || {};
-      const userAddr = currentUser.currentAddress || {
-        province: currentUser.campus === 'TP.HCM' ? 'TP. Hồ Chí Minh' : 'Hà Nội',
-        district: currentUser.campus === 'TP.HCM' ? 'TP. Thủ Đức' : 'Quận Hà Đông',
-        ward: currentUser.campus === 'TP.HCM' ? 'Phường Hiệp Phú' : 'Phường Mộ Lao',
-        street: 'Ký túc xá PTIT, Km10 Nguyễn Trãi',
-      };
 
-      setAddressProvince(userAddr.province || 'Hà Nội');
+      const userAddr = currentUser.currentAddress || {};
+      setAddressProvince(userAddr.province);
 
       form.setFieldsValue({
         displayName: currentUser.displayName,
         birthDate: currentUser.birthDate ? dayjs(currentUser.birthDate) : null,
-        gender: currentUser.gender || 'Nam',
-        height: currentUser.height || 165,
-        hometown: currentUser.hometown || (currentUser.campus === 'TP.HCM' ? 'Đồng Nai' : 'Hà Nội'),
-        major: currentUser.major,
-        cohort: currentUser.cohort,
-        campus: currentUser.campus,
-        studentId: currentUser.studentId || '',
-        addressProvince: userAddr.province || 'Hà Nội',
-        addressWard: userAddr.ward || 'Phường Mộ Lao',
+        gender: currentUser.gender,
+        height: currentUser.height,
+        hometown: currentUser.hometown,
+        occupation: currentUser.occupation,
+        addressProvince: userAddr.province,
+        addressWard: userAddr.ward,
         addressStreet: userAddr.street || '',
-        area: userLoc.area || `${userAddr.ward || 'Phường Mộ Lao'}, ${userAddr.province || 'Hà Nội'}`,
-        distanceApprox: userLoc.distance || 1.2,
-        hideExactDistance: userLoc.hideExact !== false,
+
+        ...Object.fromEntries(preferences.map(({ key }) => [key, currentUser[key] || []])),
+        randomEnabled: currentUser.randomEnabled === true,
         connectionGoal: currentUser.connectionGoal,
         datingPrompt: currentUser.datingPrompt || '',
-        zodiac: currentUser.zodiac || 'Kim Ngưu (20/4 - 20/5)',
-        mbti: currentUser.mbti || 'INFP - Người hòa giải',
-        workout: currentUser.workout || 'Thỉnh thoảng',
-        drinking: currentUser.drinking || 'Không uống',
-        smoking: currentUser.smoking || 'Không hút',
-        pet: currentUser.pet || 'Yêu mèo',
+        zodiac: currentUser.zodiac,
+        mbti: currentUser.mbti,
+        workout: currentUser.workout,
+        pet: currentUser.pet,
         bio: currentUser.bio,
         interests: currentUser.interests || [],
       });
@@ -185,8 +180,8 @@ export const ProfileView = () => {
   };
 
   const onFinish = async (values) => {
-    const province = values.addressProvince || 'Hà Nội';
-    const ward = values.addressWard || 'Phường Thanh Xuân';
+    const province = values.addressProvince;
+    const ward = values.addressWard;
     const street = values.addressStreet ? values.addressStreet.trim() : '';
 
     const currentAddress = {
@@ -197,7 +192,6 @@ export const ProfileView = () => {
       fullAddress: formatFullAddress({ province, district: '', ward, street }),
     };
 
-    const finalArea = values.area || `${ward}, ${province}`;
 
     const formattedData = {
       ...values,
@@ -208,12 +202,7 @@ export const ProfileView = () => {
       birthDate: values.birthDate ? values.birthDate.format('YYYY-MM-DD') : '',
       avatar: selectedAvatar || currentUser.avatar,
       currentAddress,
-      location: {
-        area: finalArea,
-        district: '',
-        distance: values.distanceApprox || 1.2,
-        hideExact: values.hideExactDistance !== false,
-      },
+      location: position,
     };
 
     await handleUpdateProfile(formattedData);
@@ -221,23 +210,14 @@ export const ProfileView = () => {
 
   return (
     <div style={{ maxWidth: 840, margin: '0 auto', width: '100%', padding: '24px 16px 60px' }}>
-      {/* Page Title */}
-      <div style={{ marginBottom: 24 }}>
-        <Title level={3} style={{ margin: 0 }}>
-          Hồ sơ
-        </Title>
-      </div>
-
+      <Title level={3} style={{ margin: '0 0 20px', fontFamily: 'var(--display)' }}>
+        Hồ sơ cá nhân
+      </Title>
       <Form
         form={form}
         layout="vertical"
         onFinish={onFinish}
-        requiredMark="optional"
-        onValuesChange={(changedValues) => {
-          if (changedValues.addressProvince) {
-            handleProvinceChange(changedValues.addressProvince);
-          }
-        }}
+        requiredMark={false}
       >
         {/* Section 1: Avatar Upload & Crop */}
         <Card
@@ -355,7 +335,7 @@ export const ProfileView = () => {
           </Row>
 
           <Row gutter={16}>
-            <Col xs={24} sm={8}>
+            <Col xs={24} sm={12}>
               <Form.Item label="Giới tính" name="gender" rules={[{ required: true, message: 'Vui lòng chọn giới tính' }]}>
                 <Select size="large" style={{ borderRadius: 10 }}>
                   {genders.map((g) => (
@@ -367,7 +347,7 @@ export const ProfileView = () => {
               </Form.Item>
             </Col>
 
-            <Col xs={24} sm={8}>
+            <Col xs={24} sm={12}>
               <Form.Item label="Chiều cao (cm)" name="height">
                 <Select size="large" style={{ borderRadius: 10 }}>
                   {Array.from({ length: 46 }, (_, i) => 150 + i).map((h) => (
@@ -379,120 +359,20 @@ export const ProfileView = () => {
               </Form.Item>
             </Col>
 
-            <Col xs={24} sm={8}>
-              <Form.Item
-                label={
-                  <Space size={4}>
-                    <span>Quê quán</span>
-                    <Tooltip title="Nơi sinh ra hoặc quê hương gốc của bạn (ví dụ: Hải Phòng, Nam Định, Nghệ An...). Khác với nơi trọ/ở hiện tại quanh trường, giúp kết nối đồng hương PTIT.">
-                      <InfoCircleOutlined style={{ color: '#e60012', fontSize: 13, cursor: 'pointer' }} />
-                    </Tooltip>
-                  </Space>
-                }
-                name="hometown"
-                rules={[{ required: true, message: 'Vui lòng chọn hoặc nhập quê quán' }]}
-              >
-                <Select
-                  showSearch
-                  size="large"
-                  placeholder="Chọn tỉnh/thành quê quán"
-                  style={{ borderRadius: 10 }}
-                  filterOption={(input, option) =>
-                    (option?.value ?? '').toLowerCase().includes(input.toLowerCase())
-                  }
-                >
-                  {ALL_VIETNAM_PROVINCES.map((p) => (
-                    <Select.Option key={p} value={p}>
-                      {p}
-                    </Select.Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
           </Row>
         </Card>
 
-        {/* Section 3: PTIT Campus & Academic Details */}
-        <Card
-          title={
-            <Space size={8}>
-              <BookOutlined style={{ color: '#e60012' }} />
-              <span style={{ fontWeight: 600 }}>Thông tin Học viện PTIT</span>
-            </Space>
-          }
-          style={{
-            borderRadius: 16,
-            boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
-            border: '1px solid #f0f0f0',
-            marginBottom: 24,
-          }}
-          bodyStyle={{ padding: 24 }}
-        >
-          <Row gutter={16}>
-            <Col xs={24} sm={12}>
-              <Form.Item
-                label="Ngành đào tạo tại PTIT"
-                name="major"
-                rules={[{ required: true, message: 'Vui lòng chọn ngành học' }]}
-              >
-                <Select size="large" style={{ borderRadius: 10 }}>
-                  {majors.map((m) => (
-                    <Select.Option key={m} value={m}>
-                      {m}
-                    </Select.Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} sm={12}>
-              <Form.Item
-                label="Khóa sinh viên"
-                name="cohort"
-                rules={[{ required: true, message: 'Vui lòng chọn khóa học' }]}
-              >
-                <Select size="large" style={{ borderRadius: 10 }}>
-                  {cohorts.map((c) => (
-                    <Select.Option key={c} value={c}>
-                      Khóa {c}
-                    </Select.Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Row gutter={16}>
-            <Col xs={24} sm={12}>
-              <Form.Item
-                label="Cơ sở Học viện"
-                name="campus"
-                rules={[{ required: true, message: 'Vui lòng chọn cơ sở' }]}
-              >
-                <Select size="large" style={{ borderRadius: 10 }}>
-                  {campuses.map((c) => (
-                    <Select.Option key={c} value={c}>
-                      Cơ sở {c}
-                    </Select.Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} sm={12}>
-              <Form.Item label="Mã sinh viên" name="studentId">
-                <Input size="large" placeholder="Ví dụ: B22DCCN001" style={{ borderRadius: 10 }} />
-              </Form.Item>
-            </Col>
-          </Row>
+        <Card title="Công việc" style={{marginBottom:24}}>
+          <Form.Item name="occupation" label="Nghề nghiệp hoặc lĩnh vực">
+            <Input size="large" maxLength={100} placeholder="Ví dụ: Thiết kế đồ họa" />
+          </Form.Item>
         </Card>
 
-        {/* Section 4: Nơi ở hiện tại (Cơ cấu hành chính mới Việt Nam) */}
-        <Card
+        <Card id="dia-chi"
           title={
             <Space size={8} wrap>
               <EnvironmentOutlined style={{ color: '#e60012' }} />
-              <span style={{ fontWeight: 600 }}>Nơi ở hiện tại</span>
+              <span style={{ fontWeight: 600 }}>Địa chỉ ghép đôi</span>
             </Space>
           }
           style={{
@@ -504,8 +384,14 @@ export const ProfileView = () => {
           bodyStyle={{ padding: 24 }}
         >
 
-          {/* New Administrative Address Selection (VietMap 34 Provinces & 3321 Wards) */}
-          {/* New 2-Level Administrative Address Selection (VietMap: 34 Provinces & 3,321 Wards) */}
+          <Form.Item label={<Text strong>Quê quán · Tỉnh/thành</Text>} name="hometown"
+            extra="Dùng để tìm người đồng hương, kể cả khi bạn đang sống ở nơi khác."
+            rules={[{ required: true, message: 'Vui lòng chọn quê quán' }]}>
+            <Select showSearch size="large" placeholder="Chọn tỉnh/thành quê quán"
+              options={ALL_VIETNAM_PROVINCES.map(value => ({ value, label: value }))} />
+          </Form.Item>
+          <Text strong>Nơi ở hiện tại</Text>
+          <p style={{ marginTop: 4 }}>Chọn nơi bạn đang sống để lọc theo tỉnh/thành hoặc phường/xã.</p>
           <div style={{ background: '#fafafa', padding: '16px 16px 4px', borderRadius: 12, marginBottom: 18, border: '1px solid #f0f0f0' }}>
             <Row gutter={[16, 16]}>
               {/* Cấp 1: Tỉnh / Thành phố */}
@@ -539,13 +425,8 @@ export const ProfileView = () => {
                   <Select
                     showSearch
                     size="large"
-                    placeholder="Chọn Phường/Xã (3.321 đơn vị)"
+                    disabled={!watchedProvince} placeholder="Chọn phường/xã"
                     style={{ borderRadius: 10 }}
-                    onChange={(ward) => {
-                      form.setFieldsValue({
-                        area: `${ward}, ${form.getFieldValue('addressProvince') || ''}`,
-                      });
-                    }}
                     options={wardOptions}
                     filterOption={(input, option) =>
                       (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
@@ -561,77 +442,46 @@ export const ProfileView = () => {
               <Form.Item
                 label={<Text strong>Tên đường / Số nhà</Text>}
                 name="addressStreet"
-                tooltip="Ví dụ: Ký túc xá PTIT, Ngõ 10 Chiến Thắng, Đường Man Thiện... Hệ thống sẽ bảo mật và không công khai số nhà chi tiết cho người lạ."
+                tooltip="Ví dụ: Ngõ 10 Chiến Thắng, Đường Man Thiện... Chỉ bạn xem được thông tin này trên hồ sơ."
               >
                 <Input
                   size="large"
-                  placeholder="Ví dụ: KTX PTIT hoặc Ngõ 10 Chiến Thắng"
+                  placeholder="Ví dụ: Ngõ 10 Chiến Thắng"
                   style={{ borderRadius: 10 }}
                 />
               </Form.Item>
             </Col>
 
             <Col xs={24} sm={10}>
-              <Form.Item
-                label={<Text strong>Khoảng cách tương đối</Text>}
-                name="distanceApprox"
-                tooltip="Bán kính / khoảng cách tìm kiếm dater xung quanh vị trí nơi ở của bạn"
-              >
-                <Select size="large" style={{ borderRadius: 10 }}>
-                  <Select.Option value={0.8}>Dưới 1 km (Rất gần / Đi bộ)</Select.Option>
-                  <Select.Option value={2.0}>~1 - 2 km (Gần / Đi bộ, xe đạp)</Select.Option>
-                  <Select.Option value={4.0}>~3 - 5 km (Khu vực lân cận)</Select.Option>
-                  <Select.Option value={8.0}>Trên 5 km (Toàn thành phố)</Select.Option>
-                </Select>
-              </Form.Item>
+              <Text strong>Vị trí gần đúng</Text>
+              <Space wrap style={{display:'flex',marginTop:8}}>
+                <Button loading={locating} onClick={locate}>{position ? 'Cập nhật vị trí' : 'Dùng vị trí thiết bị'}</Button>
+                {position && <Button disabled={locating} onClick={()=>setPosition(null)}>Gỡ vị trí</Button>}
+              </Space>
             </Col>
           </Row>
 
-          {/* Privacy Switch Card */}
-          <div
-            style={{
-              background: '#fcfcfc',
-              borderRadius: 12,
-              padding: '12px 16px',
-              border: '1px solid #f0f0f0',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 16,
-              marginTop: 4,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 10,
-                  background: '#f6ffed',
-                  color: '#52c41a',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 18,
-                  flexShrink: 0,
-                }}
-              >
-                <SafetyCertificateOutlined />
-              </div>
-              <div>
-                <Text strong style={{ fontSize: 13, display: 'block' }}>
-                  Chế độ bảo mật riêng tư vị trí
-                </Text>
-                <Text type="secondary" style={{ fontSize: 12 }}>
-                  Chỉ hiển thị Phường/Quận chung và khoảng cách tương đối
-                </Text>
-              </div>
-            </div>
+          <Text type="secondary">
+            Vị trí thiết bị là tùy chọn. Khi lưu hồ sơ, tọa độ được làm tròn đến 0,01 độ để lọc theo khoảng cách. Người khác không thấy tọa độ, tên đường hay số nhà. Chọn ai được xem tỉnh/thành và khoảng cách trong <Link to="/settings">Cài đặt quyền riêng tư</Link>.
+          </Text>
+        </Card>
 
-            <Form.Item name="hideExactDistance" valuePropName="checked" noStyle>
-              <Switch defaultChecked checkedChildren="Bật" unCheckedChildren="Tắt" />
-            </Form.Item>
-          </div>
+        <Card title="Điểm chung để kết nối" style={{ marginBottom: 24 }}>
+          <p style={{ marginTop: 0 }}>Chọn tối đa 3 mục mỗi nhóm. Các lựa chọn giúp ưu tiên người có điểm chung khi khám phá. Bạn có thể đổi quyền hiển thị trong Cài đặt.</p>
+          <Row gutter={20}>
+            {preferences.map(({ key, label, options }) => (
+              <Col xs={24} sm={12} key={key}>
+                <Form.Item label={label} name={key}>
+                  <Select mode="multiple" maxCount={3} allowClear size="large" placeholder="Chọn nếu muốn"
+                    options={options.map(value => ({ value, label: value }))} />
+                </Form.Item>
+              </Col>
+            ))}
+          </Row>
+          <Form.Item name="randomEnabled" label="Cho phép người khác ghép ngẫu nhiên với mình"
+            valuePropName="checked" extra="Khi bật, bạn có thể được ghép và mở cuộc trò chuyện ngay, không cần thích nhau trước.">
+            <Switch />
+          </Form.Item>
         </Card>
 
         {/* Section 5: Dating Goals & Prompts */}
@@ -766,7 +616,7 @@ export const ProfileView = () => {
           >
             <TextArea
               rows={4}
-              placeholder="Ví dụ: Sinh viên IT đam mê code dạo, thích ngồi thư viện PTIT nghe nhạc lofi..."
+              placeholder="Ví dụ: Mình thích đọc sách, đi dạo và nghe nhạc lofi..."
               maxLength={300}
               showCount
               style={{ borderRadius: 10 }}
@@ -807,7 +657,7 @@ export const ProfileView = () => {
             htmlType="submit"
             icon={<SaveOutlined />}
             size="large"
-            loading={isSubmitting}
+            loading={isSubmitting} disabled={locating}
             style={{
               minWidth: 240,
               height: 48,

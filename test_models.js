@@ -61,10 +61,10 @@ assert(validProfile.isValid, 'Accept valid profile');
 
 // Filter Discover Users
 const mockUsers = [
-  { id: 'u1', birthDate: '2004-01-01', campus: 'Hà Nội', connectionGoal: 'Hẹn hò', interests: ['Code'] },
-  { id: 'u2', birthDate: '2003-01-01', campus: 'Hà Nội', connectionGoal: 'Hẹn hò', interests: ['Anime'] },
-  { id: 'u3', birthDate: '2002-01-01', campus: 'TP.HCM', connectionGoal: 'Học tập', interests: ['Code', 'Sách'] },
-  { id: 'u4', birthDate: '2001-01-01', campus: 'Hà Nội', connectionGoal: 'Hẹn hò', interests: ['Game'] },
+  { id: 'u1', birthDate: '2004-01-01', currentAddress: {province:'Hà Nội'}, connectionGoal: 'Hẹn hò', interests: ['Code'] },
+  { id: 'u2', birthDate: '2003-01-01', currentAddress: {province:'Hà Nội'}, connectionGoal: 'Hẹn hò', interests: ['Anime'] },
+  { id: 'u3', birthDate: '2002-01-01', currentAddress: {province:'Hồ Chí Minh'}, connectionGoal: 'Học tập', interests: ['Code', 'Sách'] },
+  { id: 'u4', birthDate: '2001-01-01', currentAddress: {province:'Hà Nội'}, connectionGoal: 'Hẹn hò', interests: ['Game'] },
 ];
 
 const filtered = UserModel.filterDiscoverUsers({
@@ -74,11 +74,11 @@ const filtered = UserModel.filterDiscoverUsers({
   blockedUserIds: new Set(),
   activeMatchedUserIds: new Set(),
   filters: {
-    campus: 'Hà Nội',
+    addressProvince: 'Hà Nội',
     connectionGoal: 'all',
   },
 });
-assert(filtered.length === 1 && filtered[0].id === 'u2', 'filterDiscoverUsers excludes self & swiped, filters by campus');
+assert(filtered.length === 1 && filtered[0].id === 'u2', 'filterDiscoverUsers excludes self & swiped, filters by province');
 
 // 2. SwipeModel Tests
 console.log('\n[2. Testing SwipeModel]');
@@ -126,13 +126,7 @@ const messages = [
 const unreadCountU1 = ChatModel.calculateUnreadCount(messages, conv, 'u1');
 assert(unreadCountU1 === 1, `Unread count for u1 should be 1 (actual: ${unreadCountU1})`);
 
-const repliesPool = {
-  study: ['Cùng làm đồ án nhé!'],
-  general: ['Chào bạn!'],
-};
-const pickedReply = ChatModel.selectAutoReply('Bạn có tài liệu môn học này không?', repliesPool);
-assert(pickedReply === 'Cùng làm đồ án nhé!', 'Contextual auto reply matches study topic');
-
+assert(ChatModel.calculateUnreadCount([], conv, 'u2') === 0, 'No unread messages in an empty conversation');
 // 5. Vietnam 3-Level Address & Regional Matching Algorithm Tests
 console.log('\n[5. Testing Vietnam 3-Level Address & Regional Matching]');
 import { calculateRegionalProximity, checkSameHometown } from './src/data/vietnamAddressData.js';
@@ -181,6 +175,50 @@ const sameHometownFiltered = UserModel.filterDiscoverUsers({
   filters: { regionalScope: 'same_hometown' },
 });
 assert(sameHometownFiltered.length === 1 && sameHometownFiltered[0].id === 'near2', 'regionalScope=same_hometown filters only same hometown users');
+
+// Random pairing has no discovery preferences or distance restrictions.
+const participant = { birthDate: '2000-01-01', randomEnabled: true, gender: 'Nam' };
+const me = { ...participant, id: 'self', freeTimes: ['Tối', 'Sáng'], dateIdeas: ['Đi dạo'] };
+const pool = {
+  me,
+  users: [
+    me, { ...participant, id: 'a', gender: 'Nữ', campus: 'TP.HCM' },
+    { ...participant, id: 'b' }, { ...participant, id: 'blocked' },
+    { ...participant, id: 'blockedMe' }, { ...participant, id: 'former' },
+    { ...participant, id: 'current' }, { ...participant, id: 'off', randomEnabled: false },
+    { ...participant, id: 'underage', birthDate: new Date().toISOString() },
+  ],
+  settings: [{ userId: 'self', blockedUserIds: ['blocked'] }, { userId: 'blockedMe', blockedUserIds: ['self'] }],
+  matches: [{ userIds: ['former', 'self'], status: 'inactive' }, { userIds: ['self', 'current'], status: 'active' }],
+};
+const candidates = gender => MatchModel.randomCandidates({ ...pool, gender }).map(user => user.id).join(',');
+assert(candidates('all') === 'a,b', 'Random excludes self, blocks both ways, past and current pairs, opt-outs and minors');
+assert(candidates('Nam') === 'b', 'Random accepts only selected gender');
+assert(candidates('Nữ') === 'a', 'Random includes other campuses');
+assert(candidates('Khác') === '', 'Empty pool does not fall back to another gender');
+const ranked = UserModel.filterDiscoverUsers({
+  currentUserId: me.id, currentUser: me,
+  users: [{ ...participant, id: 'less' }, { ...me, id: 'more' }],
+});
+assert(ranked[0].id === 'more', 'Shared preferences improve discovery rank');
+assert(ranked[0].shared.length === 2, 'Each matching category counts once');
+
+const privateUser = {
+  ...regionalTestUsers[2], email: 'private', studentId: 'private', addressStreet: 'private',
+  interests: ['A'], bio: 'private', occupation: 'IT', location: { distance: 2, area: 'private' },
+  visibility: { interests: 'hidden', intro: 'matched', hometown: 'matched', residence: 'matched' },
+};
+const viewer = { ...regionalTestUsers[0], interests: ['A'] };
+const [publicCard] = UserModel.filterDiscoverUsers({
+  currentUserId: viewer.id, currentUser: viewer, users: [privateUser], filters: { regionalScope: 'same_hometown' },
+});
+assert(publicCard.occupation === 'IT' && !publicCard.bio && !publicCard.hometown && !publicCard.isSameHometown, 'Filter before applying visibility');
+assert(!publicCard.currentAddress && !publicCard.location && !publicCard.regionalMatch, 'Hide location and proximity by default');
+const pairedCard = UserModel.forViewer(privateUser, viewer, true);
+assert(pairedCard.bio && pairedCard.hometown && pairedCard.currentAddress.province, 'Match can see opted-in fields');
+assert(!pairedCard.interests && !pairedCard.shared.length, 'Shared traits respect hidden interests');
+assert(!pairedCard.currentAddress.ward && !pairedCard.addressStreet && !pairedCard.email && !pairedCard.studentId && !pairedCard.birthDate, 'Keep private fields out of matched profiles');
+assert(!UserModel.forViewer(privateUser, viewer).bio, 'Unmatching hides match-only data');
 
 console.log(`\n🎉 ALL ${passedTests}/${totalTests} TESTS PASSED SUCCESSFULLY!`);
 

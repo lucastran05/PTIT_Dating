@@ -25,6 +25,12 @@ import { ChatModel } from '../../models/ChatModel';
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
+const ICEBREAKERS = [
+  'Chào bạn, rất vui được ghép đôi!',
+  'Cuối tuần bạn thường làm gì?',
+  'Hôm nào mình đi cà phê nhé?',
+];
+
 export const ChatWindow = ({
   conversation,
   messages = [],
@@ -46,7 +52,7 @@ export const ChatWindow = ({
 }) => {
   if (!conversation) {
     return (
-      <div
+      <div className="chat-paper"
         style={{
           display: 'flex',
           flexDirection: 'column',
@@ -54,7 +60,7 @@ export const ChatWindow = ({
           justifyContent: 'center',
           height: '100%',
           color: '#8c8c8c',
-          background: '#fafafa',
+          backgroundColor: '#fcf8f1',
           padding: 24,
           textAlign: 'center',
         }}
@@ -64,7 +70,7 @@ export const ChatWindow = ({
           Chọn một cuộc trò chuyện
         </Title>
         <Text type="secondary">
-          Bắt đầu kết nối và trò chuyện với bạn bè PTIT đã ghép đôi thành công!
+          Bắt đầu kết nối và trò chuyện với người bạn đã ghép đôi!
         </Text>
       </div>
     );
@@ -88,7 +94,7 @@ export const ChatWindow = ({
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
-        background: '#f8f9fa',
+        backgroundColor: '#fcf8f1',
         position: 'relative',
       }}
     >
@@ -136,7 +142,7 @@ export const ChatWindow = ({
               </Text>
             </div>
             <Text type="secondary" style={{ fontSize: 12 }}>
-              {otherUser?.major}
+              {otherUser?.occupation}
             </Text>
           </div>
         </div>
@@ -150,8 +156,8 @@ export const ChatWindow = ({
                 icon={<InfoCircleOutlined />}
                 onClick={onToggleProfilePanel}
                 style={{
-                  color: showProfilePanel ? '#e60012' : '#595959',
-                  borderColor: showProfilePanel ? '#ffccc7' : undefined,
+                  color: showProfilePanel ? 'var(--date-red)' : '#595959',
+                  borderColor: showProfilePanel ? '#fecdd3' : undefined,
                   borderRadius: 8,
                 }}
                 aria-label="Thông tin người chat"
@@ -213,6 +219,7 @@ export const ChatWindow = ({
 
       {/* Messages Scroll Area */}
       <div
+        className="chat-paper"
         ref={chatScrollContainerRef}
         onScroll={onScroll}
         style={{
@@ -223,6 +230,39 @@ export const ChatWindow = ({
           flexDirection: 'column',
         }}
       >
+        {messages.length === 0 && isMatchActive && !isBlocked && (
+          <div
+            style={{
+              margin: 'auto 0',
+              textAlign: 'center',
+              padding: '24px 12px',
+            }}
+          >
+            <Text type="secondary" style={{ display: 'block', marginBottom: 12, fontSize: 13 }}>
+              Chưa có tin nhắn nào. Chọn một câu mở lời nhanh với {otherUser?.displayName}:
+            </Text>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+              {ICEBREAKERS.map((text) => (
+                <Button
+                  key={text}
+                  size="small"
+                  shape="round"
+                  onClick={() => onInputChange(text)}
+                  style={{
+                    background: '#fffcf7',
+                    borderColor: '#e9e1d9',
+                    color: '#261f20',
+                    fontSize: 13,
+                    height: 32,
+                  }}
+                >
+                  {text}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {messages.map((msg, index) => {
           const isMe = msg.senderId === currentUserId;
           const prevMsg = index > 0 ? messages[index - 1] : null;
@@ -244,20 +284,27 @@ export const ChatWindow = ({
         {/* Typing indicator */}
         {isTyping && (
           <div
+            aria-live="polite"
             style={{
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
-              gap: 8,
-              padding: '6px 14px',
-              borderRadius: 16,
-              background: '#e9ecef',
+              gap: 10,
+              padding: '8px 14px',
+              borderRadius: '18px 18px 18px 4px',
+              background: '#fffcf7',
+              border: '1px solid #e9e1d9',
               width: 'fit-content',
               marginBottom: 10,
               fontSize: 12,
-              color: '#666',
+              color: '#695e59',
             }}
           >
-            <span>{otherUser?.displayName} đang nhập...</span>
+            <span className="typing-dots" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+            <span>{otherUser?.displayName} đang nhập</span>
           </div>
         )}
 
@@ -282,8 +329,8 @@ export const ChatWindow = ({
             onClick={onScrollToBottom}
             style={{
               borderRadius: 20,
-              background: '#e60012',
-              boxShadow: '0 4px 12px rgba(230,0,18,0.3)',
+              background: 'var(--date-red)',
+              boxShadow: '0 4px 12px rgba(207,32,56,0.28)',
             }}
           >
             Tin nhắn mới ↓
@@ -327,7 +374,7 @@ export const ChatWindow = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: !inputText.trim() ? undefined : '#e60012',
+              background: !inputText.trim() ? undefined : 'var(--date-red)',
             }}
             aria-label="Gửi tin nhắn"
           />
